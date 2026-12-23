@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mirage Wiki editor</title>
+<link rel="icon" href="../assets/mirage-icon.png">
+<link rel="stylesheet" href="admin.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../">
+<div id="login" class="login">
+<form id="loginForm">
+<img src="../assets/mirage-logo.png" alt="Mirage SMP" width="180">
+<h1>Wiki editor</h1>
+<label>GitHub token<input id="token" type="password" autocomplete="current-password" spellcheck="false" required></label>
+<label class="check"><input id="stay" type="checkbox"> Stay signed in on this device</label>
+<p id="loginError" class="error" role="alert"></p>
+<button class="go">Sign in</button>
+<button type="button" id="look">Look around without signing in</button>
+<details><summary>How do I get a token?</summary>
+<ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li><li>Under Repository access, choose Only select repositories, then the wiki's repository.</li><li>Under Permissions, set Contents to Read and write.</li><li>Create it, copy it and paste it here.</li></ol>
+<p>The token is only sent to GitHub. Anyone who has it can change the wiki, so keep it to yourself.</p></details>
+</form>
+</div>
+<div id="app" class="app" hidden>
+<header class="bar">
+<a class="logo" href="../" target="_blank" rel="noopener"><img src="../assets/mirage-logo.png" alt="Mirage SMP" height="36"><b>Wiki editor</b></a>
+<button id="skinsBtn">Skins <span id="skinCount"></span></button><button id="siteBtn">Wiki settings</button>
+<span id="state" role="status"></span>
+<button id="undoAll">Discard changes</button><button id="showPreview" class="small-only">Preview</button><button id="publish" class="go">Publish</button>
+</header>
+<div class="cols">
+<nav id="list" aria-label="Pages"><input id="filter" type="search" placeholder="Find a page" aria-label="Find a page"><div id="pages"></div></nav>
+<main id="form"></main>
+<section id="previewBox" aria-label="Preview"><iframe id="preview" title="Preview of the page"></iframe></section>
+</div>
+</div>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="../assets/render.js"></script><script src="../assets/site.js"></script><script src="admin.js"></script>
+</body>
+</html>
