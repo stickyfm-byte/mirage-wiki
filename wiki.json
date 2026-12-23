@@ -2,7 +2,7 @@
  "site": {
   "title": "Mirage Wiki",
   "intro": "Everything about the Mirage SMP storyline: its characters, and the weapons, places and factions they fight over.",
-  "url": "https://stickyfm-byte.github.io/mirage-wiki/",
+  "url": "https://wiki.miragesmp.org/",
   "mainSite": "https://miragesmp.org/",
   "discord": "https://discord.gg/SeGaqSqKss",
   "repo": "stickyfm-byte/mirage-wiki",
@@ -1604,7 +1604,8 @@
    ],
    "summary": "The house ykni and Scooobey share. Kings, assassins and grieving strangers have all turned up on the doorstep.",
    "body": "ykni's home is the house he shares with Scooobey. It is where he goes when a war is over, and usually where the next one finds him.\n\n## Visitors\n- **spundash and NaltRexo** were waiting there with elite soldiers when ykni and kingstqn arrived after losing Scooobey's pearl. It is where ykni told kingstqn that he hated him ([[Chapter 5]]).\n- **Raiders from the Nether** ransacked it while ykni was iconology's prisoner ([[Chapter 9]]).\n- **Scooobey** was found there after going missing in the Sora ([[Chapter 16]]).\n- **An emissary from iconology** came to a new home that ykni and Scooobey were building, to summon ykni to Spawn ([[Chapter 19]]).\n- **Sealiott** was waiting with the news that Vad0se_ was dead ([[Chapter 22]]).\n- **The Nether Soul Civilisation** raided it again during the Farlands expedition ([[Chapter 41]]).\n\n## More than one house\nykni has lived in several places. There is the original house he shared with Scooobey, the base that Sockforchoso built for the two of them, and the new home that he and Scooobey started after falling out with Sockforchoso. The story does not always say which one it means.\n\n## What it stands for\nykni does not want a throne or a kingdom. He wants this. Everyone who has taken something from him has, sooner or later, also broken into his house.",
-   "icon": "house"
+   "icon": "house",
+   "image": "assets/img/yknis-home.webp"
   },
   {
    "id": "places/sockforchosos-house",
@@ -1637,7 +1638,8 @@
    ],
    "summary": "The base Sockforchoso built for himself and ykni. The Council set fire to it after he died.",
    "body": "Sockforchoso's House was the base that Sockforchoso found and built for himself and ykni after they escaped the Sora. It is where he gave ykni the mace Purple Rain ([[Chapter 16]]).\n\n## The argument\nykni and Scooobey came to the house to find Sockforchoso returning without his boots or his helmet ([[Chapter 18]]). He tried to avoid the subject, then admitted that he had been forced to fight kingstqn. ykni lost his temper. He and Scooobey left to build a home somewhere else.\n\nIt was the last proper conversation ykni and Sockforchoso had.\n\n## The compass\nAt Spawn, moments before he was killed, Sockforchoso told ykni that he had given a compass to the house ([[Chapter 20]]). He never got to explain what he meant.\n\n## The fire\nWhen ykni came back with Scooobey and Sealiott, members of the Council were burning the house down ([[Chapter 24]]). The team beat them, and one of the defeated members pointed ykni toward their leader, Jsthatsniper.\n\nBy then ykni had learned that the Council had wanted Sockforchoso dead. Burning the house looks like an attempt to destroy something, and the compass may be what they were looking for.\n\n## Unanswered questions\n- What did the compass point to?\n- Did the Council find it?\n- Was the farewell letter kept here?",
-   "icon": "house"
+   "icon": "house",
+   "image": "assets/img/sockforchosos-house.webp"
   },
   {
    "id": "places/the-market",

@@ -198,8 +198,8 @@ ${lines(s.news).length?`<section class="well"><h2>Latest in the story</h2>${bull
 </div>
 ${sec("characters","Characters",`<ul class="people">${cast.map(p=>`<li><a href="${p.id}/">${portrait(p,ctx)}<span>${esc(typo(p.name))}</span></a></li>`).join("")}</ul>`)}
 ${sec("story","The story",acts(W,ctx,false))}
-${sec("places","Places",tiles(pictured.slice(0,10),ctx))}
-${sec("weapons","Weapons and items",tiles(of("weapons").slice(0,5),ctx))}
+${sec("places","Places",tiles(pictured.slice(0,12),ctx))}
+${sec("weapons","Weapons and items",tiles(of("weapons").slice(0,6),ctx))}
 ${sec("factions","Factions",`<ul class="sides">${of("factions").map(p=>{const l=leaders(p);return `<li><a href="${p.id}/"><span class="faces2">${l.length?l.map(x=>portrait(x,ctx)).join(""):icon(p.icon)}</span><span><b>${esc(typo(p.name))}</b><small>${l.length?"Led by "+l.map(x=>esc(typo(x.name))).join(" and "):esc(typo(p.tagline))}</small></span></a></li>`}).join("")}</ul>`)}
 ${lines(s.facts).length?`<section class="well"><h2>Did you know</h2>${bullets(s.facts)}</section>`:""}
 </div>`});
