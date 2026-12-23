@@ -132,7 +132,7 @@ $("#form").addEventListener("click",async e=>{
   if(b.dataset.t)return format(b.dataset.t);
   if(d==="pickArt")$("#artFile").click();
   if(d==="pickBody")$("#bodyFile").click();
-  if(d==="dropArt"){delete p[p.image?"image":p.skin?"skin":"sprite"];redrawForm();drawList();changed()}
+  if(d==="dropArt"){delete p[p.image?"image":p.skin?"skin":"sprite"];delete p.head;redrawForm();drawList();changed()}
   if(d==="factAdd"){(p.facts=p.facts||[]).push(["",""]);redrawForm();changed();$$("#facts .fact:last-child input")[0].focus()}
   if(d==="factDel"){p.facts.splice(i,1);redrawForm();changed()}
   if(d==="factUp"){p.facts.splice(i-1,0,p.facts.splice(i,1)[0]);redrawForm();changed()}
@@ -162,7 +162,7 @@ const read=f=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.res
 const size=u=>new Promise(ok=>{const i=new Image;i.onload=()=>ok({w:i.naturalWidth,h:i.naturalHeight,i});i.onerror=()=>ok(null);i.src=u});
 const isSkin=(f,s)=>f.type==="image/png"&&(s.w===64||s.w===128)&&(s.h===s.w||s.h===s.w/2);
 async function hash(u){return[...new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(u)))].slice(0,4).map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function setSkin(p,url){const path=`assets/skins/${p.id.split("/")[1]}-${await hash(url)}.png`;FILES[path]=url;p.skin=path;delete p.image}
+async function setSkin(p,url){const path=`assets/skins/${p.id.split("/")[1]}-${await hash(url)}.png`;FILES[path]=url;p.skin=path;delete p.image;delete p.head}
 async function picture(f){
   let u=await read(f),s=await size(u);if(!s){toast(`${f.name} isn't a picture this browser can open.`,true);return null}
   const small=f.size<600e3&&/^image\/(png|jpeg|webp|gif)$/.test(f.type);
@@ -171,7 +171,7 @@ async function picture(f){
 }
 async function art(p,f){
   const u=await read(f),s=await size(u);if(!s)return toast(`${f.name} isn't a picture this browser can open.`,true);
-  if(Wiki.typeOf(p)==="characters"&&isSkin(f,s))await setSkin(p,u);else{const path=await picture(f);if(!path)return;if(Wiki.typeOf(p)==="weapons"&&f.type==="image/png"&&s.h<=64&&s.w%s.h===0){p.sprite=path;delete p.image}else p.image=path}
+  if(Wiki.typeOf(p)==="characters"&&isSkin(f,s))await setSkin(p,u);else{const path=await picture(f);if(!path)return;if(Wiki.typeOf(p)==="weapons"&&f.type==="image/png"&&s.h<=64&&s.w%s.h===0){p.sprite=path;delete p.image}else p.image=path;delete p.head}
   if(p.id===CUR)redrawForm();drawList();changed();toast(p.image||p.sprite?`Picture added to ${p.name}.`:`${p.name}'s skin was added.`);
 }
 let LOOSE=[];

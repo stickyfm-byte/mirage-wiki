@@ -15,8 +15,11 @@ function sheets(img){
   if(old){const flip=(sx,sy,w,h,dx,dy)=>{x.save();x.translate((dx+w)*k,dy*k);x.scale(-1,1);x.drawImage(img,sx*k,sy*k,w*k,h*k,0,0,w*k,h*k);x.restore()};
     [[0,16,16,48],[40,16,32,48]].forEach(([sx,sy,dx,dy])=>{flip(sx+4,sy,4,4,dx+4,dy);flip(sx+8,sy,4,4,dx+8,dy);flip(sx,sy+4,4,12,dx+8,dy+4);flip(sx+4,sy+4,4,12,dx+4,dy+4);flip(sx+8,sy+4,4,12,dx,dy+4);flip(sx+12,sy+4,4,12,dx+12,dy+4)})}
   let slim=false;try{slim=!old&&x.getImageData(54*k,20*k,1,1).data[3]===0}catch(e){}
-  return{k,slim,old,s:shades(c)};
+  // a head with nothing on it (all black, or see-through) gets a question mark in lists
+  let bare=false;try{const f=make(8,8),y=f.getContext("2d");y.imageSmoothingEnabled=false;[8,40].forEach(u=>y.drawImage(c,u*k,8*k,8*k,8*k,0,0,8,8));bare=y.getImageData(0,0,8,8).data.every((v,i)=>i%4===3||v<40)}catch(e){}
+  return{k,slim,old,bare,s:shades(c)};
 }
+const MARK=["..####..",".##..##.",".....##.","....##..","...##...","........","...##..."];
 // a weapon picture: square pixel art, or several squares side by side that play as an animation
 function itemSheets(img){const c=make(img.width,img.height);c.getContext("2d").drawImage(img,0,0);return{px:img.height,frames:Math.max(1,Math.round(img.width/img.height)),s:shades(c)}}
 function shades(c){return[0,.13,.3].map(a=>{const d=make(c.width,c.height),x=d.getContext("2d");x.drawImage(c,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(255,255,255,"+[.13,.05,0][a>.2?2:a?1:0]+")";x.fillRect(0,0,d.width,d.height);x.fillStyle=`rgba(10,18,48,${a})`;     // a little light too, or black skins turn into flat shapes
@@ -73,7 +76,7 @@ function render(c){
   const x=c.getContext("2d"),is=n=>c.classList.contains(n);x.imageSmoothingEnabled=false;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
   if(is("item")){const u=Math.min(W,H)/18.5;if(c._item)slab(x,c._item,c._frame||0,looking(c._yaw,.16),[-8,8,-.5],[16,0,0],[0,-16,0],[0,0,1],u,W/2,H/2);return}
-  if(is("face")){const s=c._skin||blank(c.dataset.color),k=s.k;x.drawImage(s.s[0],8*k,8*k,8*k,8*k,0,0,W,H);if(!s.none)x.drawImage(s.s[0],40*k,8*k,8*k,8*k,0,0,W,H);return}
+  if(is("face")){const s=c._skin||blank(c.dataset.color),k=s.k;x.drawImage(s.s[0],8*k,8*k,8*k,8*k,0,0,W,H);if(!s.none)x.drawImage(s.s[0],40*k,8*k,8*k,8*k,0,0,W,H);if(s.bare){const u=W/10;x.fillStyle="#fff";MARK.forEach((r,j)=>[...r].forEach((m,i)=>m==="#"&&x.fillRect((i+1)*u,(j+1.5)*u,u+.5,u+.5)))}return}
   const scale=Math.min((H-4*dpr)/35.5,W/19);
   draw(x,c._skin||blank(c.dataset.color),c._yaw,.14,scale,W/2,H-1.4*scale);
 }

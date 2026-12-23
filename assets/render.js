@@ -142,7 +142,7 @@ ${o.main}
 `;
 }
 const figure=(p,ctx,cls,label)=>`<canvas class="fig ${cls}" data-color="${hex(p.color)}"${p.skin?` data-skin="${esc(ctx.file(p.skin))}"`:""}${label?` tabindex="0" role="img" aria-label="${esc(label)}"`:' aria-hidden="true"'}></canvas>`;
-const portrait=(p,ctx)=>p.hidden?`<span class="face">${icon("unknown")}</span>`:p.skin||!p.image?figure(p,ctx,"face"):`<img class="face" src="${esc(ctx.file(p.image))}" alt="">`;
+const portrait=(p,ctx)=>p.hidden?`<span class="face">${icon("unknown")}</span>`:p.skin||!p.image?figure(p,ctx,"face"):`<span class="face"><img src="${esc(ctx.file(p.head||p.image))}" alt=""${p.head?"":' class="zoom"'}></span>`;
 const picture=(p,ctx,cls,label)=>p.image?`<img class="pic${typeOf(p)==="characters"?" person":""}" src="${esc(ctx.file(p.image))}" alt="${label?esc(p.name):""}">`:p.hidden?icon("unknown"):typeOf(p)==="characters"?figure(p,ctx,cls,label):p.sprite?`<canvas class="fig item${label?" hero":""}" data-item="${esc(ctx.file(p.sprite))}"${label?` tabindex="0" role="img" aria-label="${esc(p.name)}. Drag or use the arrow keys to turn it."`:' aria-hidden="true"'}></canvas>`:icon(p.icon);
 function context(root,id,opt){return{root,id,type:id?id.split("/")[0]:"",file:f=>(opt&&opt.file&&opt.file(f))||(/^https?:/i.test(f)?safeUrl(f):root+String(f).replace(/^[./]+/,""))}}
 
@@ -198,7 +198,7 @@ ${lines(s.news).length?`<section class="well"><h2>Latest in the story</h2>${bull
 </div>
 ${sec("characters","Characters",`<ul class="people">${cast.map(p=>`<li><a href="${p.id}/">${portrait(p,ctx)}<span>${esc(typo(p.name))}</span></a></li>`).join("")}</ul>`)}
 ${sec("story","The story",acts(W,ctx,false))}
-${sec("places","Places",tiles(pictured.slice(0,5),ctx))}
+${sec("places","Places",tiles(pictured.slice(0,10),ctx))}
 ${sec("weapons","Weapons and items",tiles(of("weapons").slice(0,5),ctx))}
 ${sec("factions","Factions",`<ul class="sides">${of("factions").map(p=>{const l=leaders(p);return `<li><a href="${p.id}/"><span class="faces2">${l.length?l.map(x=>portrait(x,ctx)).join(""):icon(p.icon)}</span><span><b>${esc(typo(p.name))}</b><small>${l.length?"Led by "+l.map(x=>esc(typo(x.name))).join(" and "):esc(typo(p.tagline))}</small></span></a></li>`}).join("")}</ul>`)}
 ${lines(s.facts).length?`<section class="well"><h2>Did you know</h2>${bullets(s.facts)}</section>`:""}
