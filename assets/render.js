@@ -22,7 +22,7 @@ peak:["................",".......cc.......","......cccc......",".....ccccac.....
 house:["................",".......bb.......","......baab......",".....baaaab.....","....baaaaaab....","...baaaaaaaab...","..baaaaaaaaaab..",".bbbbbbbbbbbbbb.","..acccccccccca..","..accbbcchhcca..","..accbbcchhcca..","..accccccchhca..","..acccccchhcca..",".hhhhhhhhhhhhhh.","................","................"],
 banner:["..hh............","..hhaaaaaaaaaa..","..hhaaaaaaaaaa..","..hhaaaccaaaaa..","..hhaaccccaaaa..","..hhaccbbccaaa..","..hhaccbbccaaa..","..hhaaccccaaaa..","..hhaaaccaaaaa..","..hhaaaaaaaaaa..","..hhaaaa..aaaa..","..hhaaa....aaa..","..hhaa......aa..","..hh............","..hh............","..hh............"]
 };
-const V="5";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
+const V="6";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
 const OPACITY={a:.78,b:.48,c:1,h:.62};
 function icon(name){
   const g=ICONS[name]||ICONS.shard;let r="";
@@ -38,7 +38,7 @@ const typeOf=p=>p.id.split("/")[0];
 const safeUrl=u=>/^(https?:\/\/|mailto:|#|\.{0,2}\/)[^\s"<>]*$/i.test(u)&&!/^\/\//.test(u)?u:"";
 const VIDEO=/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])\S*(?: +(.+))?$/;      // a YouTube link on its own line, with a title after it if you like
 const videoOf=line=>{const m=String(line||"").trim().match(VIDEO);return m?{id:m[1],title:m[2]||""}:null};
-const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 /* everything that needs to know about every page: names to link, chapters, who appears where */
 function prepare(data){
   const pages=data.pages,byId={},names={},chapters=[];
