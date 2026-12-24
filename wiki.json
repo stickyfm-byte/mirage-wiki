@@ -1199,7 +1199,8 @@
    "summary": "kingstqn's hidden battery at the edge of the world. ykni walked twelve million blocks to destroy it.",
    "body": "The Orbital Strike Cannons, usually just called the orbitals, were kingstqn's most devastating weapon. He kept them hidden in the Farlands, where he assumed that nobody would ever go.\n\n## Discovery\nykni remembered kingstqn mentioning that he had to restock his orbitals in the Farlands ([[Chapter 23]]). At the time he did not even know what the Farlands were. After Sockforchoso's death it became the most important thing kingstqn had ever said to him.\n\n## The race\nThe expedition was a race. kingstqn ran ahead to reach the cannons first, knowing that they would give him an overwhelming advantage ([[Chapter 26]]). ykni's team followed him through every region of the Farlands.\n\n## Destruction\n![The orbital cannons lined up across the Grid](assets/img/grid-orbitals.webp)\n\nThe cannons stood at the Grid, a field of grass blocks floating over the void. ykni, Sealiott and Jsthatsniper reached them by ender pearl and set to work, with Sealiott playing a decisive part in planting the TNT ([[Chapter 33]]).\n\nThe TNT was only half of it. Other cannons began exploding by themselves. kingstqn arrived moments later, and the final duel began.\n\n## Aftermath\nWith the cannons gone, kingstqn lost his hold on the Farlands and his reach over the rest of the server. Chargey considered it a debt that needed repaying.\n\niconology was furious. The loss of the cannons mattered more to him than the news that kingstqn was dead ([[Chapter 41]]). He has never explained why.\n\n## Unanswered questions\n- What set off the ones that exploded by themselves?\n- Was iconology planning to take them for himself?",
    "icon": "cannon",
-   "sprite": "assets/img/item-rod.png"
+   "sprite": "assets/img/item-rod.png",
+   "flat": true
   },
   {
    "id": "weapons/the-fracture",
@@ -1270,7 +1271,8 @@
    "summary": "Chargey's thank-you present. Whenever ykni uses it, he is back in the Farlands.",
    "body": "You Are Always Welcome Here is an exploited fishing rod that Chargey gave to ykni. Using it takes him straight to the Farlands.\n\n## A thank-you\nykni came back to Chargey's civilisation with the news that the Orbital Strike Cannons were gone and kingstqn with them. Chargey repaid him with a full shulker of supplies and this rod ([[Chapter 40]]).\n\nThe journey there had cost ykni companions and almost all his equipment. The gift means that he never has to make it again. The name says the rest.\n\n## Why it matters\n- **Escape.** ykni can leave any situation for a place that almost nobody else can reach.\n- **Allies.** Chargey, ShadowOOF and Whirl, who owes him a favour, are all on the other end.\n- **Speed.** Something hidden in the Farlands is no longer out of reach.\n\n## The irony\nIt is an exploit. The Council exists to destroy items like this one and ban the people who use them, and its leader, Jsthatsniper, was travelling with ykni when he received it. kingstqn was hunted for teleportation tricks that were not so different.\n\nykni has spent the entire story fighting people who use rods and pearls to move others against their will. This one moves only him, and only because he was invited.",
    "icon": "rod",
-   "sprite": "assets/img/item-rod.png"
+   "sprite": "assets/img/item-rod.png",
+   "flat": true
   },
   {
    "id": "weapons/scooobeys-pearl",
@@ -1309,7 +1311,8 @@
    "summary": "A single ender pearl. Whoever has it controls Scooobey, and whoever controls Scooobey controls ykni.",
    "body": "Scooobey's pearl is a stasis pearl, thrown by Scooobey and held in place so that it can be released later. Pulling it would move him instantly to wherever it is kept. Kept in the wrong place, that means the void.\n\nIt is not a weapon. It has done more to steer the story than any sword.\n\n## Who has held it\n### kingstqn\nkingstqn collected the pearls of everyone in Scooobey's civilisation and announced it to them ([[Chapter 1]]). He did not pull Scooobey's. He later used it to force ykni to help destroy the Imperial ([[Chapter 3]]), and discovered at the end that it was gone.\n\n### iconology\niconology had taken it ([[Chapter 4]]). He has used it ever since to put ykni in an arena, keep him obedient and limit what he can do.\n\n### The Watcher\nIn the Sora, The Watcher produced the pearl and used it to hold off ykni's whole team ([[Chapter 11]]). How he got it has not been explained.\n\n### Colosseumm\niconology's guard Colosseumm carried a fishing rod connected to Scooobey's stasis in the Farlands ([[Chapter 29]]).\n\n## Why it works\nykni can beat nearly anyone in a fight, but there is no fight to win here. The person with the pearl only has to move first.\n\nThe one time the threat has failed was after the Farlands. iconology said that he would pull it. ykni told him it would be the biggest regret of his life, and iconology did not ([[Chapter 41]]).\n\n## Now\nykni has made the pearl his first priority, ahead of kingstqn and everyone else. As far as is known, it is still with iconology.",
    "icon": "pearl",
-   "sprite": "assets/img/item-rod.png"
+   "sprite": "assets/img/item-pearl.png",
+   "flat": true
   },
   {
    "id": "weapons/stasis",
@@ -1346,7 +1349,8 @@
    "summary": "How people on Mirage vanish mid-fight, survive the void, and get blackmailed. Most of the plot runs on them.",
    "body": "A stasis pearl is an ender pearl that has been thrown and then held in place before it can land. When it is released, whoever threw it is teleported to that spot, wherever they happen to be. Doing so is called pulling the pearl, and people on Mirage say that someone has been stasised.\n\n## As an escape\nMost of the server's leaders keep a pearl somewhere safe. It is why so many battles end without a winner.\n\n- iconology leaves almost every meeting this way.\n- The Watcher has escaped by stasis each time he was cornered.\n- Soulren used his to abandon his own soldiers ([[Chapter 10]]).\n- An unknown bounty hunter used one a moment before ykni could finish him ([[Chapter 15]]).\n\n## As a leash\nA pearl can be stolen or taken by force. Then the owner no longer decides when to move, or where they land. If it hangs over the void, it is a death sentence that somebody else is holding.\n\n- kingstqn held the pearls of an entire civilisation ([[Chapter 1]]).\n- Scooobey's pearl has been used to control ykni since the start.\n- The Council kept four of Sockforchoso's to make sure that he obeyed.\n\n## As a lifeline\nAltlight handed out stasis devices to get ykni's group out of the Sora ([[Chapter 13]]).\n\nThe most famous pull of all came from Chargey. ykni had asked for it exactly ten hours in advance, and it caught him as he fell into the void with kingstqn ([[Chapter 33]]). kingstqn had held other people's pearls for years. When he fell, he had nobody to pull his.\n\n## Forced stasis\nZxro stasised Sockforchoso and Panth7r away from the altar without any warning ([[Chapter 12]]). How he can do it to people he has only just met is not understood.",
    "icon": "pearl",
-   "sprite": "assets/img/item-rod.png"
+   "sprite": "assets/img/item-rod.png",
+   "flat": true
   },
   {
    "id": "places/spawn",

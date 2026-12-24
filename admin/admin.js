@@ -104,8 +104,8 @@ function drawForm(){
   const p=page(),t=p&&Wiki.typeOf(p),f=$("#form");if(!p){f.innerHTML="<p>Choose a page on the left, or add one.</p>";return}
   const fld=(k,label,hint,v)=>`<label>${label}<input data-k="${k}" value="${esc(v===undefined?p[k]:v)}">${hint?`<span class="hint">${hint}</span>`:""}</label>`;
   f.innerHTML=`<header><h1>${esc(p.name)}</h1><div class="acts"><button data-do="up">Move up</button><button data-do="down">Move down</button><button class="danger" data-do="delete">Delete page</button></div></header>
-${`<div class="skinbox" data-drop>${p.image?`<img src="${esc(src(p.image))}" alt="">`:t==="characters"?`<canvas class="fig stand" data-color="${Wiki.hex(p.color)}"${p.skin?` data-skin="${esc(src(p.skin))}"`:""}></canvas>`:p.sprite?`<canvas class="fig item" data-item="${esc(src(p.sprite))}"></canvas>`:`<span style="width:110px;color:var(--cyan)">${t==="story"?"":Wiki.icon(p.icon)}</span>`}
-<div><b>${p.image?"Showing your picture":t==="characters"?p.skin?"Skin added":"No skin yet":p.sprite?"Showing the item in 3D":t==="story"?"No picture yet":"Showing a pixel icon"}</b><p class="hint">${t==="characters"?"Drop the skin's PNG file here, or a picture or render to show instead.":t==="weapons"?"Drop the item's Minecraft texture here (16×16 or 32×32 PNG) to show it in 3D, or any other picture.":t==="story"?"Shown at the top of this act.":"Drop a screenshot here to replace the icon."}</p><div class="acts"><button data-do="pickArt">Choose a file</button>${p.image||p.skin||p.sprite?`<button class="danger" data-do="dropArt">Remove ${p.image?"picture":p.skin?"skin":"item"}</button>`:""}</div>${t==="characters"?`<label class="check"><input type="checkbox" id="hidden"${p.hidden?" checked":""}> Never shown: leave out the preview</label>`:""}</div></div>`}
+${`<div class="skinbox" data-drop>${p.image?`<img src="${esc(src(p.image))}" alt="">`:t==="characters"?`<canvas class="fig stand" data-color="${Wiki.hex(p.color)}"${p.skin?` data-skin="${esc(src(p.skin))}"`:""}></canvas>`:p.sprite&&p.flat?`<img class="item flat" style="image-rendering:pixelated" src="${esc(src(p.sprite))}" alt="">`:p.sprite?`<canvas class="fig item" data-item="${esc(src(p.sprite))}"></canvas>`:`<span style="width:110px;color:var(--cyan)">${t==="story"?"":Wiki.icon(p.icon)}</span>`}
+<div><b>${p.image?"Showing your picture":t==="characters"?p.skin?"Skin added":"No skin yet":p.sprite?p.flat?"Showing the item texture":"Showing the item in 3D":t==="story"?"No picture yet":"Showing a pixel icon"}</b><p class="hint">${t==="characters"?"Drop the skin's PNG file here, or a picture or render to show instead.":t==="weapons"?"Drop the item's Minecraft texture here (16×16 or 32×32 PNG) to show it in 3D, or any other picture.":t==="story"?"Shown at the top of this act.":"Drop a screenshot here to replace the icon."}</p><div class="acts"><button data-do="pickArt">Choose a file</button>${p.image||p.skin||p.sprite?`<button class="danger" data-do="dropArt">Remove ${p.image?"picture":p.skin?"skin":"item"}</button>`:""}</div>${t==="characters"?`<label class="check"><input type="checkbox" id="hidden"${p.hidden?" checked":""}> Never shown: leave out the preview</label>`:""}</div></div>`}
 <div class="pair">${fld("name",t==="characters"?"Minecraft name":"Name")}${fld("tagline","Line under the name")}</div>
 <div class="pair">${t==="characters"||t==="story"?"":`<label>Icon<select data-k="icon">${Wiki.ICONS.map(i=>`<option${i===p.icon?" selected":""}>${i}</option>`).join("")}</select></label>`}${t==="characters"?`<label>Colour until there is a skin<input type="color" data-k="color" value="${Wiki.hex(p.color)}"></label>`:""}</div>
 ${fld("aliases","Other names that link here","Separate them with commas. Every mention of the name or one of these becomes a link.",(p.aliases||[]).join(", "))}
@@ -132,7 +132,7 @@ $("#form").addEventListener("click",async e=>{
   if(b.dataset.t)return format(b.dataset.t);
   if(d==="pickArt")$("#artFile").click();
   if(d==="pickBody")$("#bodyFile").click();
-  if(d==="dropArt"){delete p[p.image?"image":p.skin?"skin":"sprite"];delete p.head;redrawForm();drawList();changed()}
+  if(d==="dropArt"){delete p[p.image?"image":p.skin?"skin":"sprite"];delete p.head;delete p.flat;redrawForm();drawList();changed()}
   if(d==="factAdd"){(p.facts=p.facts||[]).push(["",""]);redrawForm();changed();$$("#facts .fact:last-child input")[0].focus()}
   if(d==="factDel"){p.facts.splice(i,1);redrawForm();changed()}
   if(d==="factUp"){p.facts.splice(i-1,0,p.facts.splice(i,1)[0]);redrawForm();changed()}
@@ -171,7 +171,7 @@ async function picture(f){
 }
 async function art(p,f){
   const u=await read(f),s=await size(u);if(!s)return toast(`${f.name} isn't a picture this browser can open.`,true);
-  if(Wiki.typeOf(p)==="characters"&&isSkin(f,s))await setSkin(p,u);else{const path=await picture(f);if(!path)return;if(Wiki.typeOf(p)==="weapons"&&f.type==="image/png"&&s.h<=64&&s.w%s.h===0){p.sprite=path;delete p.image}else p.image=path;delete p.head}
+  if(Wiki.typeOf(p)==="characters"&&isSkin(f,s))await setSkin(p,u);else{const path=await picture(f);if(!path)return;if(Wiki.typeOf(p)==="weapons"&&f.type==="image/png"&&s.h<=64&&s.w%s.h===0){p.sprite=path;delete p.image;delete p.flat}else p.image=path;delete p.head}
   if(p.id===CUR)redrawForm();drawList();changed();toast(p.image||p.sprite?`Picture added to ${p.name}.`:`${p.name}'s skin was added.`);
 }
 let LOOSE=[];
