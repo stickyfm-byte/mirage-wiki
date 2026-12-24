@@ -22,7 +22,7 @@ peak:["................",".......cc.......","......cccc......",".....ccccac.....
 house:["................",".......bb.......","......baab......",".....baaaab.....","....baaaaaab....","...baaaaaaaab...","..baaaaaaaaaab..",".bbbbbbbbbbbbbb.","..acccccccccca..","..accbbcchhcca..","..accbbcchhcca..","..accccccchhca..","..acccccchhcca..",".hhhhhhhhhhhhhh.","................","................"],
 banner:["..hh............","..hhaaaaaaaaaa..","..hhaaaaaaaaaa..","..hhaaaccaaaaa..","..hhaaccccaaaa..","..hhaccbbccaaa..","..hhaccbbccaaa..","..hhaaccccaaaa..","..hhaaaccaaaaa..","..hhaaaaaaaaaa..","..hhaaaa..aaaa..","..hhaaa....aaa..","..hhaa......aa..","..hh............","..hh............","..hh............"]
 };
-const V="7";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
+const V="8";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
 const OPACITY={a:.78,b:.48,c:1,h:.62};
 function icon(name){
   const g=ICONS[name]||ICONS.shard;let r="";
@@ -248,7 +248,7 @@ ${quizCard(W,ctx)}
 <div class="kinds" role="radiogroup" aria-label="What are you sending?"><label><input type="radio" name="kind" value="art" checked> Fan art</label><label><input type="radio" name="kind" value="theory"> A theory</label></div>
 <label>Name to show with it<input name="name" maxlength="40" autocomplete="off"><small>Use your Minecraft or Discord name, not your real name.</small></label>
 <label>Title<input name="title" maxlength="80" autocomplete="off"></label>
-<label data-for="art">Your picture<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<div data-for="art"><label for="send-file">Your picture</label><div class="add"><input id="send-file" name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="send-what"><span class="shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><img alt="" hidden><i class="tk"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.4 8.6l3 3L12.6 5"/></svg></i></span><span id="send-what"><b>Choose a picture</b><small>PNG, JPG or WebP<span class="mouse">, or drop it here</span></small></span><button type="button" hidden>Remove</button></div></div>
 <label><span data-for="art">Anything to add? (optional)</span><span data-for="theory">Your theory</span><textarea name="text" rows="6" maxlength="3000"></textarea></label>
 <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
 <label class="agree"><input type="checkbox" name="agree"> I’m 13 or older, I made this myself, and Mirage may show it on its website and Discord with the name above.</label>

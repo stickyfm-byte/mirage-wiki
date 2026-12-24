@@ -40,8 +40,24 @@ async function tidy(f){
   if(!b||b.size>4e6){x.globalCompositeOperation="destination-over";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);b=await as("image/jpeg",.9)}
   if(!b||b.size>8e6)throw new Error("That picture is too big. Try a smaller one.");return b;
 }
+// the real file button lies invisibly over the whole box, so clicking, dropping and the keyboard all work by themselves
+function picker(f){
+  const file=f.elements.file,box=$(".add",f),img=$("img",box),b=$("#send-what b",box),small=$("#send-what small",box),hint=small.innerHTML,drop=$("button",box),err=$(".error",f);
+  const paint=x=>{
+    if(img.src)URL.revokeObjectURL(img.src);
+    box.classList.remove("on");img.hidden=drop.hidden=true;
+    if(x){b.textContent=x.name;small.textContent="Opening…";img.src=URL.createObjectURL(x)}else{img.removeAttribute("src");b.textContent="Choose a picture";small.innerHTML=hint}
+  };
+  file.addEventListener("change",()=>{err.textContent="";paint(file.files[0])});
+  img.onload=()=>{box.classList.add("on");img.hidden=drop.hidden=false;small.textContent="Added. Choose again to change it."};
+  img.onerror=()=>{file.value="";paint();err.textContent="That file isn't a picture this browser can open. Try a PNG or JPG."};
+  drop.onclick=()=>{file.value="";paint();file.focus()};
+  // a picture dropped just beside the box must not replace the page and lose what was typed
+  ["dragover","drop"].forEach(n=>f.addEventListener(n,e=>{if(e.target!==file&&[...e.dataTransfer.types].includes("Files"))e.preventDefault()}));
+  ["dragenter","dragleave","drop"].forEach(n=>file.addEventListener(n,()=>box.classList.toggle("over",n==="dragenter")));
+}
 function form(){
-  const f=$("#send form");if(!f)return;
+  const f=$("#send form");if(!f)return;picker(f);
   call("").then(d=>{if(d.send){f.hidden=false;$("#send .closed").hidden=true}}).catch(()=>{});
   const kind=()=>f.elements.kind.value,show=()=>$$("[data-for]",f).forEach(e=>e.hidden=e.dataset.for!==kind());show();
   f.addEventListener("change",e=>{if(e.target.name==="kind")show()});
