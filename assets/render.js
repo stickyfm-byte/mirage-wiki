@@ -22,7 +22,7 @@ peak:["................",".......cc.......","......cccc......",".....ccccac.....
 house:["................",".......bb.......","......baab......",".....baaaab.....","....baaaaaab....","...baaaaaaaab...","..baaaaaaaaaab..",".bbbbbbbbbbbbbb.","..acccccccccca..","..accbbcchhcca..","..accbbcchhcca..","..accccccchhca..","..acccccchhcca..",".hhhhhhhhhhhhhh.","................","................"],
 banner:["..hh............","..hhaaaaaaaaaa..","..hhaaaaaaaaaa..","..hhaaaccaaaaa..","..hhaaccccaaaa..","..hhaccbbccaaa..","..hhaccbbccaaa..","..hhaaccccaaaa..","..hhaaaccaaaaa..","..hhaaaaaaaaaa..","..hhaaaa..aaaa..","..hhaaa....aaa..","..hhaa......aa..","..hh............","..hh............","..hh............"]
 };
-const V="6";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
+const V="7";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
 const OPACITY={a:.78,b:.48,c:1,h:.62};
 function icon(name){
   const g=ICONS[name]||ICONS.shard;let r="";
@@ -118,15 +118,16 @@ ${s.url?`<meta property="og:url" content="${esc(url+o.path)}"><meta property="og
 <script src="${r}assets/theme.js?v=${V}" data-site="${esc(main)}"${s.theme?` data-theme="${esc(JSON.stringify(s.theme))}"`:""}></script>
 <script src="${r}assets/scene.js?v=${V}" defer></script>
 <script src="${r}assets/site.js?v=${V}" defer></script>
-</head>
-<body data-root="${r}">
+${o.live?`<script src="${r}assets/community.js?v=${V}" defer></script>
+`:""}</head>
+<body data-root="${r}"${o.live?` data-service="${esc(safeUrl(s.service||""))}"`:""}>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="gradient-bg" aria-hidden="true"></div>
 <div class="scenery" aria-hidden="true"><canvas class="hero-scene" data-scene="kingdoms"></canvas></div>
 <header class="wikihead">
 <div class="wrap"><a class="wordmark" href="${r||"./"}" aria-label="${esc(s.title)} front page"><img src="${r}assets/mirage-logo.png" alt="Mirage SMP" width="362" height="170"><span>Wiki</span></a>
 ${safeUrl(s.discord||"")?`<a class="discord" href="${esc(s.discord)}" rel="noopener">Discord</a>`:""}
-<nav aria-label="Wiki"><ul class="menu">${Object.keys(TYPES).map(menu).join("")}</ul></nav>
+<nav aria-label="Wiki"><ul class="menu">${Object.keys(TYPES).map(menu).join("")}<li><a href="${r}community/"${o.type==="community"?' aria-current="page"':""}>Community</a><ul><li><a href="${r}community/#vote">Vote on the story</a></li><li><a href="${r}quiz/">Which character are you?</a></li><li><a href="${r}community/#fan-art">Fan art</a></li><li><a href="${r}community/#theories">Theories</a></li></ul></li></ul></nav>
 <div class="search" role="search"><input type="search" placeholder="Search ${W.pages.length} pages" aria-label="Search the wiki" autocomplete="off"><div class="results" hidden></div></div></div>
 </header>
 <div class="wrap page">
@@ -141,7 +142,7 @@ ${String(s.notice||"").trim()?`<p class="notice">${inline(W,context(r,null,o.opt
 </div>
 <footer><div class="wrap">
 <img src="${r}assets/mirage-logo.png" alt="Mirage SMP" width="150" height="70">
-<p>${Object.keys(TYPES).map(t=>`<a href="${r}${t}/">${TYPES[t].name}</a>`).join("")}<a href="${esc(main)}">Mirage SMP website</a><a href="${r}characters/" data-random>Random page</a><a href="${r}admin/">Editor login</a></p>
+<p>${Object.keys(TYPES).map(t=>`<a href="${r}${t}/">${TYPES[t].name}</a>`).join("")}<a href="${esc(main)}">Mirage SMP website</a><a href="${r}community/">Community</a><a href="${r}characters/" data-random>Random page</a><a href="${r}admin/">Editor login</a></p>
 <small>© Mirage Productions. Minecraft is a trademark of Mojang Studios.</small>
 </div></footer>
 </body>
@@ -198,16 +199,17 @@ function next(W,ctx){
   return `<section class="cont" data-seen="${esc(W.data.site.video)}"><div class="sechead"><h2>Continue the story</h2><a href="${act.id}/">${esc(typo(act.name).replace(/:.*/,""))}</a></div><div class="nexts"><a class="next" href="${act.id}/#chapter-${c.n}">${pic?`<img src="${esc(pic)}" alt="" width="480" height="270">`:""}<span><small>Newest chapter</small><b>Chapter ${c.n}: ${esc(c.title)}</b><span>${esc(plainText(line))}</span></span></a><a class="next" data-latest rel="noopener" hidden></a></div></section>`;
 }
 const plainText=t=>String(t).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,n,x)=>x||n).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*+/g,"").replace(/\s+/g," ");
-const FRONT={continue:"Continue the story",featured:"Featured article",news:"Latest in the story",characters:"Characters",story:"The story",places:"Places",weapons:"Weapons and items",factions:"Factions",facts:"Did you know"};
+const FRONT={continue:"Continue the story",community:"Vote and quiz",featured:"Featured article",news:"Latest in the story",characters:"Characters",story:"The story",places:"Places",weapons:"Weapons and items",factions:"Factions",facts:"Did you know"};
 function home(W,opt){
   const ctx=context("",null,opt),s=W.data.site,on=k=>!(s.hide||[]).includes(k),of=t=>W.pages.filter(p=>typeOf(p)===t),cast=of("characters"),first=of("story")[0],get=id=>W.byId[id],f=get(s.featured)||cast[0],lines=x=>String(x||"").split("\n").map(l=>l.trim()).filter(Boolean);
   const sec=(t,name,inner)=>!on(t)?"":`<section><div class="sechead"><h2>${name}</h2><a href="${t}/">See all ${of(t).length}</a></div>${inner}</section>`,bullets=x=>`<ul>${lines(x).map(l=>`<li>${inline(W,ctx,l)}</li>`).join("")}</ul>`;
   const lead=p=>String(p.body||"").split(/^## /m)[0].split(/\n{2,}/).map(x=>x.trim()).filter(x=>x&&!/^(note: |>|!\[|#)/i.test(x)).slice(0,1).map(x=>`<p>${inline(W,Object.assign({},ctx,{id:p.id}),x)}</p>`).join("");
   const leaders=p=>{const x=(p.facts||[]).find(x=>/^leaders?$/i.test(x[0]));return x?[...new Set([...typo(x[1]).matchAll(W.re)].map(m=>W.names[m[0]]))].map(get).filter(x=>typeOf(x)==="characters").slice(0,2):[]};
   const pictured=of("places").slice().sort((a,b)=>!!b.image-!!a.image);
-  return shell(W,{root:"",path:"",opt,main:`<div class="welcome"><h1>Welcome to the ${esc(typo(s.title))}</h1><p>${esc(typo(s.intro))}</p><p class="go">${first?`<a class="button primary" href="${first.id}/">Start with Act 1</a>`:""}<a class="button" data-resume hidden></a><a class="button" href="characters/">Browse characters</a></p></div>
+  return shell(W,{root:"",path:"",opt,live:true,main:`<div class="welcome"><h1>Welcome to the ${esc(typo(s.title))}</h1><p>${esc(typo(s.intro))}</p><p class="go">${first?`<a class="button primary" href="${first.id}/">Start with Act 1</a>`:""}<a class="button" data-resume hidden></a><a class="button" href="characters/">Browse characters</a></p></div>
 <div class="text wide front">
 ${on("continue")?next(W,ctx):""}
+${on("community")?`<section class="join">${W.data.polls&&W.data.polls[0]&&W.data.polls[0].open?poll(W.data.polls[0],"well",true):""}${quizCard(W,ctx)}</section>`:""}
 <div class="pairs">
 ${f&&on("featured")?`<section class="well"><h2>Featured article</h2><a class="feat" href="${f.id}/">${picture(f,ctx,"stand")}</a><h3><a href="${f.id}/">${esc(typo(f.name))}</a></h3>${lead(f)}<p><a href="${f.id}/">Read more</a></p></section>`:""}
 ${lines(s.news).length&&on("news")?`<section class="well"><h2>Latest in the story</h2>${bullets(s.news)}</section>`:""}
@@ -228,15 +230,52 @@ function notFound(W){
 }
 function searchIndex(W){
   return JSON.stringify(W.pages.map(p=>[p.id+"/",typo(p.name),TYPES[typeOf(p)].one,(p.aliases||[]).join(" "),typo(p.summary),hex(p.color)])
-    .concat(W.chapters.map(c=>[c.page+"/#chapter-"+c.n,c.title,"Chapter "+c.n,"",typo(W.byId[c.page].name),hex(W.byId[c.page].color)])));
+    .concat([["quiz/","Which Mirage character are you?","Quiz","personality test","","#3d5670"],["community/","Vote, fan art and theories","Community","poll fanart drawing","","#3d5670"]],W.chapters.map(c=>[c.page+"/#chapter-"+c.n,c.title,"Chapter "+c.n,"",typo(W.byId[c.page].name),hex(W.byId[c.page].color)])));
+}
+/* ---------- community: votes, quiz, fan art and theories (assets/community.js brings them to life) ---------- */
+const poll=(p,cls,quiet)=>`<div class="poll ${cls||""}" data-poll="${esc(p.id)}"${p.open?" data-open":""}${quiet?" hidden":""}><h3>${esc(typo(p.q))}</h3><ul>${(p.options||[]).map((o,i)=>`<li><button type="button" data-choice="${i}" disabled><span>${esc(typo(o))}</span><b></b></button></li>`).join("")}</ul><p class="state" role="status">Voting isn’t available right now.</p></div>`;
+const cast=W=>((W.data.quiz||{}).results||[]).map(r=>({r,p:W.byId["characters/"+r.id]})).filter(x=>x.p);
+const quizCard=(W,ctx)=>cast(W).length>1?`<a class="well quizcard" href="${ctx.root}quiz/"><span class="faces2">${cast(W).slice(0,5).map(x=>portrait(x.p,ctx)).join("")}</span><b>Which Mirage character are you?</b><span>Answer ${W.data.quiz.questions.length} questions and find out.</span></a>`:"";
+function community(W,opt){
+  const ctx=context("../",null,opt),polls=(W.data.polls||[]).filter(p=>p.q),g=W.data.gallery||[],art=g.filter(x=>x.kind==="art"&&x.image),th=g.filter(x=>x.kind==="theory"),by=x=>x.by?`<small>by ${esc(typo(x.by))}</small>`:"";
+  return shell(W,{root:"../",path:"community/",title:"Community",type:"community",live:true,opt,desc:"Vote on the story, find out which Mirage character you are, and share your fan art and theories.",main:`${pagehead("","Community")}<div class="text wide community">
+<section id="vote"><h2>Vote on the story</h2>${polls.length?poll(polls[0]):"<p>There is no vote at the moment. A new one opens after the next video.</p>"}${polls.length>1?`<details class="old"><summary>Earlier votes</summary>${polls.slice(1).map(p=>poll(p)).join("")}</details>`:""}</section>
+${quizCard(W,ctx)}
+<section id="fan-art"><h2>Fan art</h2>${art.length?`<ul class="gallery">${art.map(x=>`<li><figure><a href="${esc(ctx.file(x.image))}"><img src="${esc(ctx.file(x.image))}" alt="${esc(x.title||"Fan art")}" loading="lazy"></a><figcaption><b>${esc(typo(x.title||"Untitled"))}</b>${by(x)}</figcaption></figure></li>`).join("")}</ul>`:"<p>No fan art yet. Yours could be the first.</p>"}</section>
+<section id="theories"><h2>Theories</h2>${th.length?th.map(x=>`<article class="well theory"><h3>${esc(typo(x.title||"Untitled"))}</h3>${by(x)}${blocks(W,ctx,x.text).html.join("")}</article>`).join(""):"<p>No theories yet. What do you think happens next?</p>"}</section>
+<section id="send"><h2>Send yours in</h2><p class="closed">Sending isn’t available right now.${safeUrl(W.data.site.discord||"")?` You can share your work in <a href="${esc(W.data.site.discord)}" rel="noopener">our Discord</a>.`:""}</p>
+<form class="well" hidden novalidate><p>The Mirage team looks at everything and chooses what goes on this page.</p>
+<div class="kinds" role="radiogroup" aria-label="What are you sending?"><label><input type="radio" name="kind" value="art" checked> Fan art</label><label><input type="radio" name="kind" value="theory"> A theory</label></div>
+<label>Name to show with it<input name="name" maxlength="40" autocomplete="off"><small>Use your Minecraft or Discord name, not your real name.</small></label>
+<label>Title<input name="title" maxlength="80" autocomplete="off"></label>
+<label data-for="art">Your picture<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<label><span data-for="art">Anything to add? (optional)</span><span data-for="theory">Your theory</span><textarea name="text" rows="6" maxlength="3000"></textarea></label>
+<label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="agree"><input type="checkbox" name="agree"> I’m 13 or older, I made this myself, and Mirage may show it on its website and Discord with the name above.</label>
+<p class="error" role="alert"></p><button class="button primary">Send</button><p class="hint">Your entry goes to a private channel on the Mirage Discord. See the <a href="${esc(safeUrl(W.data.site.mainSite||""))}legal/#privacy">Privacy Policy</a>.</p></form></section>
+</div>`});
+}
+function quiz(W,opt){
+  const ctx=context("../",null,opt),c=cast(W),Q=(W.data.quiz||{}).questions||[],data={ids:c.map(x=>x.r.id),to:Q.map(q=>q.a.map(a=>a.to))};
+  return shell(W,{root:"../",path:"quiz/",title:"Which Mirage character are you?",type:"community",live:true,opt,desc:`Answer ${Q.length} questions and find out which Mirage character you are.`,main:`${pagehead(`<p class="in">in: <a href="../community/">Community</a></p>`,"Which Mirage character are you?")}<div class="text wide quiz" data-quiz="${esc(JSON.stringify(data))}">
+<p>Pick the answer that sounds most like you. There are no wrong ones.</p>
+<form>${Q.map((q,i)=>`<fieldset${i?" hidden":""}><legend><small>Question ${i+1} of ${Q.length}</small>${esc(typo(q.q))}</legend>${q.a.map((a,k)=>`<button type="button" data-a="${k}">${esc(typo(a.t))}</button>`).join("")}${i?'<button type="button" class="back">Back</button>':""}</fieldset>`).join("")}<noscript><p>The quiz needs JavaScript to work out your result.</p></noscript></form>
+<section class="all"><h2>Everyone you could be</h2><ul class="people">${c.map(x=>`<li><a href="${esc(x.r.id)}/">${portrait(x.p,ctx)}<span>${esc(typo(x.p.name))}</span></a></li>`).join("")}</ul></section></div>`});
+}
+// one page per result, so a shared link shows that character in Discord
+function result(W,x,opt){
+  const ctx=context("../../",null,opt),n=typo(x.p.name);
+  return shell(W,{root:"../../",path:`quiz/${x.r.id}/`,title:`I got ${x.p.name}! Which Mirage character are you?`,type:"community",live:true,opt,desc:x.r.text,main:`<div class="text wide outcome" data-name="${esc(x.p.name)}"><div class="who">${picture(x.p,ctx,"hero",true)}</div><div><p class="in" data-lead>Quiz result</p><h1>${esc(n)}</h1><p>${esc(typo(x.r.text))}</p>
+<p class="go"><a class="button primary" href="../../${x.p.id}/">Read about ${esc(n)}</a><button type="button" class="button" data-share hidden>Share my result</button><a class="button" href="../" data-take>Take the quiz</a></p><p class="state" role="status"></p></div></div>`});
 }
 /* every generated file, by path */
 function buildAll(data,opt){
   const W=prepare(data),f={"index.html":home(W,opt),"404.html":notFound(W),"assets/search.json":searchIndex(W)};
   Object.keys(TYPES).forEach(t=>f[t+"/index.html"]=listing(W,t,opt));
   W.pages.forEach(p=>f[p.id+"/index.html"]=entity(W,p,opt));
+  f["community/index.html"]=community(W,opt);f["quiz/index.html"]=quiz(W,opt);cast(W).forEach(x=>f[`quiz/${x.r.id}/index.html`]=result(W,x,opt));
   const u=(data.site.url||"").replace(/\/?$/,"/");
-  f["sitemap.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[""].concat(Object.keys(TYPES).map(t=>t+"/"),W.pages.map(p=>p.id+"/")).map(x=>`<url><loc>${esc(u+x)}</loc></url>`).join("\n")}\n</urlset>\n`;
+  f["sitemap.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[""].concat(Object.keys(TYPES).map(t=>t+"/"),["community/","quiz/"],W.pages.map(p=>p.id+"/")).map(x=>`<url><loc>${esc(u+x)}</loc></url>`).join("\n")}\n</urlset>\n`;
   return f;
 }
 /* problems worth telling the editor about */
@@ -246,6 +285,6 @@ function problems(data){
   return out;
 }
 root.Wiki={TYPES,FRONT,videoOf,ICONS:Object.keys(ICONS),icon,esc,typo,slug,hex,typeOf,prepare,find,buildAll,problems,
-  renderPage:(data,id,opt)=>{const W=prepare(data);return id==="home"?home(W,opt):TYPES[id]?listing(W,id,opt):entity(W,W.byId[id],opt)}};
+  renderPage:(data,id,opt)=>{const W=prepare(data);return id==="home"?home(W,opt):id==="community"?community(W,opt):TYPES[id]?listing(W,id,opt):entity(W,W.byId[id],opt)}};
 if(typeof module!=="undefined")module.exports=root.Wiki;
 })(typeof window!=="undefined"?window:globalThis);

@@ -10,7 +10,323 @@
   "featured": "characters/kingstqn",
   "news": "kingstqn returns to Mirage alive, and tells ykni that he does not want to fight ([[Chapter 43]]).\nNobleGhast announces a new faction, The First Light, at a market ([[Chapter 42]]).\niconology threatens to pull Scooobey's stasis over the loss of the Orbital Strike Cannons, then backs down ([[Chapter 41]]).\nBright sends kingstqn, Veyl and Sockforchoso home from the Afterlife ([[Chapter 39]]).\nThe Orbital Strike Cannons are destroyed at the Grid ([[Chapter 33]]).",
   "facts": "... that kingstqn once played two of the Imperial's generals at the same time?\n... that ykni survived the void because Chargey pulled his stasis exactly ten hours after it was set?\n... that The Fracture carries Breach IV, an enchantment that a sword cannot normally have?\n... that spundash forgave the man who helped to destroy his thousand-player kingdom?\n... that Soulren abandoned his own soldiers in the middle of a battle that he had provoked?\n... that Bright had made Veyl immortal before the ambush on the Afterlife, and told nobody until it was over?",
-  "video": "gpwOrixZlVA"
+  "video": "gpwOrixZlVA",
+  "service": "https://mirage-community.soobiem13.workers.dev/"
+ },
+ "polls": [
+  {
+   "id": "trust-kingstqn",
+   "q": "Should ykni trust kingstqn?",
+   "options": [
+    "Yes, he has changed",
+    "No, it's another trap",
+    "Only if he gives up World Splitter"
+   ],
+   "open": true
+  }
+ ],
+ "gallery": [],
+ "quiz": {
+  "questions": [
+   {
+    "q": "It's your first day on a new server. What do you do?",
+    "a": [
+     {
+      "t": "Explore until I find something nobody else has seen",
+      "to": [
+       "naltrexo",
+       "kingstqn"
+      ]
+     },
+     {
+      "t": "Help somebody rebuild what they lost",
+      "to": [
+       "scooobey",
+       "sockforchoso"
+      ]
+     },
+     {
+      "t": "Start a kingdom and invite everyone",
+      "to": [
+       "spundash",
+       "nobleghast"
+      ]
+     },
+     {
+      "t": "Build a house somewhere quiet and stay out of trouble",
+      "to": [
+       "ykni",
+       "scooobey"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "Someone stronger than you challenges you to a fight. What now?",
+    "a": [
+     {
+      "t": "Accept, with a way out already planned",
+      "to": [
+       "kingstqn",
+       "naltrexo"
+      ]
+     },
+     {
+      "t": "Send somebody else",
+      "to": [
+       "iconology",
+       "spundash"
+      ]
+     },
+     {
+      "t": "Try to talk them out of it",
+      "to": [
+       "sockforchoso",
+       "scooobey"
+      ]
+     },
+     {
+      "t": "Accept, as long as there is a crowd watching",
+      "to": [
+       "nobleghast",
+       "ykni"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "A friend has been taken hostage. What's your first move?",
+    "a": [
+     {
+      "t": "Whatever it takes, even if it costs me everything",
+      "to": [
+       "ykni",
+       "sockforchoso"
+      ]
+     },
+     {
+      "t": "Find out what the kidnapper wants, then use it against them",
+      "to": [
+       "iconology",
+       "kingstqn"
+      ]
+     },
+     {
+      "t": "Follow the clues to where they are being held",
+      "to": [
+       "naltrexo",
+       "scooobey"
+      ]
+     },
+     {
+      "t": "March there with an army",
+      "to": [
+       "spundash",
+       "nobleghast"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "You find a weapon that shouldn't exist. What happens to it?",
+    "a": [
+     {
+      "t": "I keep it and tell nobody",
+      "to": [
+       "kingstqn",
+       "iconology"
+      ]
+     },
+     {
+      "t": "I find out where it came from",
+      "to": [
+       "naltrexo",
+       "sockforchoso"
+      ]
+     },
+     {
+      "t": "I use it to bring peace, whatever people say",
+      "to": [
+       "nobleghast",
+       "spundash"
+      ]
+     },
+     {
+      "t": "I give it to the friend who fights best",
+      "to": [
+       "scooobey",
+       "ykni"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "What do people get wrong about you?",
+    "a": [
+     {
+      "t": "They think I enjoy fighting",
+      "to": [
+       "ykni",
+       "naltrexo"
+      ]
+     },
+     {
+      "t": "I keep secrets to protect them, not to hurt them",
+      "to": [
+       "sockforchoso",
+       "ykni"
+      ]
+     },
+     {
+      "t": "I'm not cruel. I'm careful",
+      "to": [
+       "iconology",
+       "nobleghast"
+      ]
+     },
+     {
+      "t": "There are far worse people out there than me",
+      "to": [
+       "kingstqn",
+       "iconology"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "Your side is about to lose. What do you do?",
+    "a": [
+     {
+      "t": "Stay with my friends until the end",
+      "to": [
+       "scooobey",
+       "ykni"
+      ]
+     },
+     {
+      "t": "Leave now and win later",
+      "to": [
+       "kingstqn",
+       "iconology"
+      ]
+     },
+     {
+      "t": "Hold the gates. Nobody retreats",
+      "to": [
+       "spundash",
+       "ykni"
+      ]
+     },
+     {
+      "t": "Give a speech that turns it all around",
+      "to": [
+       "nobleghast",
+       "spundash"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "Where would you live?",
+    "a": [
+     {
+      "t": "A small house near a good market",
+      "to": [
+       "sockforchoso",
+       "scooobey"
+      ]
+     },
+     {
+      "t": "A tower where I can see everybody",
+      "to": [
+       "iconology",
+       "nobleghast"
+      ]
+     },
+     {
+      "t": "The far edge of the world",
+      "to": [
+       "naltrexo",
+       "kingstqn"
+      ]
+     },
+     {
+      "t": "A palace with room for a thousand people",
+      "to": [
+       "spundash",
+       "iconology"
+      ]
+     }
+    ]
+   },
+   {
+    "q": "An old enemy says they have changed. Do you believe them?",
+    "a": [
+     {
+      "t": "I want to, but I'm keeping my sword close",
+      "to": [
+       "ykni",
+       "naltrexo"
+      ]
+     },
+     {
+      "t": "Yes. Everyone needs somebody on their side",
+      "to": [
+       "scooobey",
+       "sockforchoso"
+      ]
+     },
+     {
+      "t": "I forgive them. Holding on to it helps nobody",
+      "to": [
+       "sockforchoso",
+       "spundash"
+      ]
+     },
+     {
+      "t": "They can prove it by joining my cause",
+      "to": [
+       "nobleghast",
+       "kingstqn"
+      ]
+     }
+    ]
+   }
+  ],
+  "results": [
+   {
+    "id": "ykni",
+    "text": "You would love a quiet life, but you always step in when someone needs you. You are hard to beat, and you never make a show of it. The only way to get to you is through your friends, because you would do anything for them."
+   },
+   {
+    "id": "kingstqn",
+    "text": "You are always three steps ahead. You like a clever plan more than a fair fight, and when things go wrong you already have a way out. Not everyone trusts you, but nobody forgets you."
+   },
+   {
+    "id": "iconology",
+    "text": "You stay calm, watch everything and rarely raise your voice. You notice what people want before they say it, and you let others do the fighting. Trusting someone completely is the one thing you find hard."
+   },
+   {
+    "id": "scooobey",
+    "text": "You are the friend everybody needs. You may not be the strongest in the room, but you turn up anyway, look after people and start rebuilding while everyone else is still arguing."
+   },
+   {
+    "id": "naltrexo",
+    "text": "You are curious and impossible to keep down. You follow clues that others walk straight past, and however bad things get, you come back having learned something new."
+   },
+   {
+    "id": "sockforchoso",
+    "text": "You are kind in places where kindness is rare. You make friends quickly and care about them deeply. You also carry your worries alone, so let somebody help you now and then."
+   },
+   {
+    "id": "spundash",
+    "text": "You are a builder and a leader. You look after the people on your side, and you like things done properly. Even when you lose something huge, you find it in yourself to forgive."
+   },
+   {
+    "id": "nobleghast",
+    "text": "You were made for the big moment. You speak well, you believe in your cause, and people want to follow you. Just remember to tell them exactly where you are leading them."
+   }
+  ]
  },
  "pages": [
   {

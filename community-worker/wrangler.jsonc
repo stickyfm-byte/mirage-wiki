@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mirage-community",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+  // Keep any variables that were added in the Cloudflare dashboard.
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://wiki.miragesmp.org",
+    "WIKI_URL": "https://wiki.miragesmp.org/wiki.json"
+  },
+  // One small store per poll, and one per connection for the daily limit (see Community in worker.js).
+  "durable_objects": {
+    "bindings": [{ "name": "COMMUNITY", "class_name": "Community" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Community"] }]
+}

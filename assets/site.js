@@ -152,7 +152,7 @@ function front(){
 // remembers the chapter you are reading, in this browser only
 const heads=[...document.querySelectorAll("article.story h2.chapter")];
 if(heads.length&&top===self){let t;const mark=()=>{const h=heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.5).pop();if(h)store("wiki-chapter",{page:location.pathname.match(/story\/[a-z0-9-]+/)[0],n:+h.id.slice(8)})};addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(mark,250)},{passive:true})}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-random]");if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();getIndex().then(l=>{const p=l.filter(r=>!r[0].includes("#"));location.href=document.body.dataset.root+p[Math.floor(Math.random()*p.length)][0]}).catch(()=>location.href=a.href)});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-random]");if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();getIndex().then(l=>{const p=l.filter(r=>!r[0].includes("#")&&!/^(quiz|community)\//.test(r[0]));location.href=document.body.dataset.root+p[Math.floor(Math.random()*p.length)][0]}).catch(()=>location.href=a.href)});
 
 window.WikiSite={figures,load,render,front};
 document.querySelectorAll(".search").forEach(search);

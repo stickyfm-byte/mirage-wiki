@@ -18,3 +18,11 @@ Open `/admin/` on the wiki and sign in with a GitHub token that has **Contents: 
 - `assets/render.js` turns the content into pages. `node build.mjs` does the same from the command line.
 - `assets/theme.js` holds the themes, and copies the main Mirage site's when none is chosen.
 - When a file in `assets/` changes, raise the number after `?v=` in `assets/render.js` (`V`) and `admin/index.html`, so nobody keeps an old copy.
+
+## Votes, fan art and theories
+The quiz works on its own. Votes and the send-in form need the small Cloudflare service in `community-worker/`. Until it runs, the wiki hides them.
+
+1. In Cloudflare, create a Worker from this GitHub repository, with `community-worker` as the root directory and `mirage-community` as its name.
+2. Add a secret called `COMMUNITY_DISCORD_WEBHOOK` with the webhook of a private Discord channel. Never put the webhook in this repository.
+
+Polls live in `wiki.json` and are edited under Community in the editor. The service stores one scrambled code per connection so nobody votes twice, and forgets those codes after 90 days.

@@ -3,6 +3,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=Wiki.esc,clone=o=>JSON.parse(JSON.stringify(o)),ser=o=>JSON.stringify(o,null,1)+"\n",norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const keep=(where,k,v)=>{try{if(v===undefined)return window[where].getItem(k);v===null?window[where].removeItem(k):window[where].setItem(k,v);return true}catch(e){return v===undefined?null:false}};
+const SPECIAL={settings:"home",community:"community"};      // parts of the editor that are not a wiki page, and what they preview
 let DATA,LIVE,BASE=null,TOKEN="",FILES={},CUR=null,busy=false;      // FILES: new pictures not published yet, path -> data URL
 
 /* ---------- small pieces of interface ---------- */
@@ -49,7 +50,7 @@ async function start(token,stay){
     if(same||await ask("You have unpublished changes","The wiki has been published from somewhere else since you made them. If you keep yours and publish, they will replace that version.","Use the published wiki",false,"Keep my changes")===false){DATA=d.data;FILES=d.files||{};if(same)toast("Your unpublished changes from last time are back.")}
     else keep("localStorage","wikiDraft",null);
   }
-  CUR=location.hash==="#settings"||DATA.pages.some(p=>p.id===location.hash.slice(1))?location.hash.slice(1):DATA.pages[0]&&DATA.pages[0].id;
+  CUR=SPECIAL[location.hash.slice(1)]||DATA.pages.some(p=>p.id===location.hash.slice(1))?location.hash.slice(1):DATA.pages[0]&&DATA.pages[0].id;
   drawAll();
 }
 $("#loginForm").onsubmit=async e=>{
@@ -73,20 +74,20 @@ function changed(redraw){
 }
 function showStatus(){const d=DATA&&dirty();$("#state").textContent=busy?"Publishing…":d?"Unpublished changes":TOKEN?"Everything is published":"Not signed in";$("#publish").disabled=busy||!d;$("#undoAll").hidden=!d;const c=DATA.pages.filter(p=>Wiki.typeOf(p)==="characters");const v=TOKEN||DATA?newVideos().length:0;$("#newVideo").hidden=!v;$("#newVideo").textContent=v===1?"1 new video":v+" new videos";$("#skinCount").textContent=`${c.filter(p=>p.skin||p.image||p.hidden).length}/${c.length}`}
 addEventListener("beforeunload",e=>{if(DATA&&(busy||(quota&&dirty())))e.preventDefault()});
-$("#undoAll").onclick=async()=>{if(await ask("Discard all your changes?","Everything goes back to the published wiki, including skins you added. This can't be undone.","Discard changes",true)){DATA=JSON.parse(LIVE);FILES={};if(!page()&&CUR!=="settings")CUR=DATA.pages[0].id;keep("localStorage","wikiDraft",null);drawAll()}};
+$("#undoAll").onclick=async()=>{if(await ask("Discard all your changes?","Everything goes back to the published wiki, including skins you added. This can't be undone.","Discard changes",true)){DATA=JSON.parse(LIVE);FILES={};if(!page()&&!SPECIAL[CUR])CUR=DATA.pages[0].id;keep("localStorage","wikiDraft",null);drawAll()}};
 
 /* ---------- page list ---------- */
 const page=()=>DATA.pages.find(p=>p.id===CUR);
 function drawAll(){WikiTheme.use(DATA.site.theme);drawList();drawForm();showStatus();preview()}
 function drawList(){
-  $("#siteBtn").setAttribute("aria-pressed",CUR==="settings");
+  $("#siteBtn").setAttribute("aria-pressed",CUR==="settings");$("#commBtn").setAttribute("aria-pressed",CUR==="community");
   const q=norm($("#filter").value);
   $("#pages").innerHTML=Object.entries(Wiki.TYPES).map(([t,T])=>{const l=DATA.pages.filter(p=>Wiki.typeOf(p)===t&&(!q||norm(p.name+(p.aliases||[]).join("")).includes(q)));
     return q&&!l.length?"":`<h2>${T.name}<button data-add="${t}">Add</button></h2>${l.map(p=>`<a href="#${esc(p.id)}"${p.id===CUR?' aria-current="page"':""}>${esc(p.name)}${t==="characters"&&!p.skin&&!p.image&&!p.hidden?"<small>no skin</small>":""}</a>`).join("")}`}).join("")||'<p class="hint">No page has that name.</p>';
 }
 $("#filter").oninput=drawList;
 $("#pages").onclick=e=>{const a=e.target.closest("a"),b=e.target.closest("[data-add]");if(a){e.preventDefault();openPage(a.getAttribute("href").slice(1))}if(b)add(b.dataset.add)};
-function openPage(id){if(id!=="settings"&&!DATA.pages.some(p=>p.id===id))return;CUR=id;history.replaceState(null,"","#"+id);drawList();drawForm();preview();$("#form").scrollTop=0}
+function openPage(id){if(!SPECIAL[id]&&!DATA.pages.some(p=>p.id===id))return;CUR=id;history.replaceState(null,"","#"+id);drawList();drawForm();preview();$("#form").scrollTop=0}
 async function add(t){
   const T=Wiki.TYPES[t],r=modal(`<h2 id="modalTitle">New ${T.one.toLowerCase()}</h2><form id="addForm"><label>Name<input id="newName" required maxlength="80"></label><p id="addError" class="error" role="alert"></p><div class="end"><button type="button" id="addNo">Cancel</button><button class="go">Create page</button></div></form>`);
   $("#addNo").onclick=()=>closeModal(null);
@@ -103,7 +104,7 @@ async function add(t){
 /* ---------- the form ---------- */
 const src=f=>FILES[f]||"../"+f;
 function drawForm(){
-  if(CUR==="settings")return drawSettings();
+  if(CUR==="settings")return drawSettings();if(CUR==="community")return drawCommunity();
   const p=page(),t=p&&Wiki.typeOf(p),f=$("#form");if(!p){f.innerHTML="<p>Choose a page on the left, or add one.</p>";return}
   const fld=(k,label,hint,v)=>`<label>${label}<input data-k="${k}" value="${esc(v===undefined?p[k]:v)}">${hint?`<span class="hint">${hint}</span>`:""}</label>`;
   f.innerHTML=`<header><h1>${esc(p.name)}</h1><div class="acts"><button data-do="up">Move up</button><button data-do="down">Move down</button><button class="danger" data-do="delete">Delete page</button></div></header>
@@ -143,7 +144,7 @@ $("#form").addEventListener("click",async e=>{
   if(d==="link")link();
   if(d==="delete"&&await ask(`Delete ${p.name}?`,"The page disappears from the wiki when you publish, and its name stops being a link on other pages.","Delete page",true)){const n=DATA.pages.indexOf(p);DATA.pages.splice(n,1);CUR=(DATA.pages[n]||DATA.pages[n-1]||{}).id;drawAll();changed();toast(`${p.name} was deleted. Publish to make it final.`)}
 });
-$("#form").addEventListener("change",async e=>{if(e.target.id==="spin"){const p=page();if(e.target.checked)delete p.flat;else p.flat=true;redrawForm();return changed()}if(e.target.id==="hidden"){const p=page();if(e.target.checked)p.hidden=true;else delete p.hidden;drawList();return changed()}const f=e.target.files&&e.target.files[0];if(!f)return;if(e.target.id==="artFile")await art(page(),f);if(e.target.id==="bodyFile"){const path=await picture(f);if(path)insert(`\n\n![Describe the picture here](${path})\n\n`)}e.target.value=""});
+$("#form").addEventListener("change",async e=>{if(e.target.id==="spin"){const p=page();if(e.target.checked)delete p.flat;else p.flat=true;redrawForm();return changed()}if(e.target.id==="hidden"){const p=page();if(e.target.checked)p.hidden=true;else delete p.hidden;drawList();return changed()}const f=e.target.files&&e.target.files[0];if(!f)return;if(e.target.id==="artFile")await art(page(),f);if(e.target.id==="fanFile")return addArt(f);if(e.target.id==="bodyFile"){const path=await picture(f);if(path)insert(`\n\n![Describe the picture here](${path})\n\n`)}e.target.value=""});
 ["dragover","dragleave","drop"].forEach(n=>addEventListener(n,async e=>{const z=e.target.closest&&e.target.closest("[data-drop]");if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault();if(!z)return;z.classList.toggle("over",n==="dragover");if(n==="drop"){const l=[...e.dataTransfer.files];z.id==="skinDrop"?bulk(l):l[0]&&art(page(),l[0])}}));
 function put(text,a,z,from,to){const t=$("#body"),y=t.scrollTop;t.focus();t.setSelectionRange(a,z);if(!document.execCommand("insertText",false,text)){t.setRangeText(text,a,z,"end");t.dispatchEvent(new Event("input",{bubbles:true}))}if(from!==undefined)t.setSelectionRange(a+from,a+to);t.scrollTop=y}   // execCommand keeps Ctrl+Z working
 const insert=text=>{const t=$("#body");put(text,t.selectionStart,t.selectionEnd)};
@@ -250,6 +251,37 @@ $("#form").addEventListener("click",e=>{
   WikiTheme.use(DATA.site.theme);drawSettings();$(`[data-preset="${k}"]`).focus();changed();
 });
 
+/* ---------- community: votes, fan art and theories ---------- */
+$("#commBtn").onclick=()=>openPage("community");
+const newId=()=>"v-"+Date.now().toString(36);
+function drawCommunity(){
+  const P=DATA.polls=DATA.polls||[],G=DATA.gallery=DATA.gallery||[],y=$("#form").scrollTop,live=LIVE?(JSON.parse(LIVE).polls||[]).map(p=>p.id):[];
+  const acts=(l,i,k,n)=>`<div class="acts"><button data-go="${k}Up" data-i="${i}"${i?"":" disabled"}>Move up</button><button class="danger" data-go="${k}Del" data-i="${i}">Delete ${n}</button></div>`;
+  const vote=(p,i)=>`<div class="stack"><label>Question<input data-p="${i}" data-c="q" maxlength="120" value="${esc(p.q)}"></label><label>Answers, one per line<textarea data-p="${i}" data-c="options" rows="4">${esc((p.options||[]).join("\n"))}</textarea><span class="hint">${live.includes(p.id)?"People may have voted already. Votes stay with the line number, so fix spelling only. For different answers, start a new vote.":"Two to six answers work best."}</span></label><label class="check"><input type="checkbox" data-p="${i}" data-c="open"${p.open?" checked":""}> People can vote</label>${acts(P,i,"poll","vote")}</div>`;
+  $("#form").innerHTML=`<header><h1>Community</h1></header>
+<section><h2>Vote on the story</h2><p class="hint">The first vote is shown on the front page while it is open. Starting a new one closes the others and moves them to Earlier votes.</p><p><button data-go="pollAdd">Start a new vote</button></p>${P.length?vote(P[0],0):""}${P.length>1?`<details><summary>Earlier votes (${P.length-1})</summary>${P.slice(1).map((p,i)=>`<div class="entry">${vote(p,i+1)}</div>`).join("")}</details>`:""}</section>
+<section><h2>Fan art and theories</h2><p class="hint">What people send arrives in your private Discord channel. To show something, save the picture or copy the text, then add it here.</p><div class="acts"><button data-go="artAdd">Add fan art</button><button data-go="theoryAdd">Add a theory</button></div><input type="file" id="fanFile" accept="image/*" hidden>
+${G.map((x,i)=>`<div class="entry stack">${x.kind==="art"?`<img src="${esc(src(x.image))}" alt="">`:""}<div class="pair"><label>Title<input data-g="${i}" data-c="title" maxlength="80" value="${esc(x.title)}"></label><label>Made by<input data-g="${i}" data-c="by" maxlength="40" value="${esc(x.by)}"></label></div>${x.kind==="theory"?`<label>Theory<textarea data-g="${i}" data-c="text" rows="6">${esc(x.text)}</textarea></label>`:""}${acts(G,i,"item",x.kind==="art"?"fan art":"theory")}</div>`).join("")}</section>
+<section><details><summary>Voting service</summary><label>Address<input type="url" data-s="service" value="${esc(DATA.site.service)}"><span class="hint">The Cloudflare service that counts votes and passes entries on to Discord. Leave this alone unless its address changes.</span></label></details></section>`;
+  $("#form").scrollTop=y;
+}
+$("#form").addEventListener("input",e=>{
+  if(CUR!=="community")return;const d=e.target.dataset,v=e.target.value;
+  if(d.p!==undefined){const p=DATA.polls[+d.p];if(d.c==="open")p.open=e.target.checked;else p[d.c]=d.c==="options"?v.split("\n").map(x=>x.trim()).filter(Boolean):v}
+  else if(d.g!==undefined)DATA.gallery[+d.g][d.c]=v;else if(d.s)DATA.site[d.s]=v;else return;
+  changed();
+});
+$("#form").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-go]");if(!b||CUR!=="community")return;const g=b.dataset.go,i=+b.dataset.i,l=g.startsWith("poll")?DATA.polls:DATA.gallery;
+  if(g==="artAdd")return $("#fanFile").click();
+  if(g==="pollAdd"){DATA.polls.forEach(p=>p.open=false);DATA.polls.unshift({id:newId(),q:"",options:["Yes","No"],open:true})}
+  if(g==="theoryAdd")DATA.gallery.unshift({kind:"theory",title:"",by:"",text:""});
+  if(g.endsWith("Up"))l.splice(i-1,0,l.splice(i,1)[0]);
+  if(g.endsWith("Del")){if(!await ask("Delete this?",g==="pollDel"?"The vote and its result disappear from the wiki.":"It disappears from the wiki when you publish.","Delete",true))return;l.splice(i,1)}
+  drawCommunity();changed(true);if(g.endsWith("Add")){const f=$(g==="pollAdd"?"[data-p]":"[data-g]");f&&f.focus()}
+});
+async function addArt(f){const path=await picture(f);if(!path)return;DATA.gallery.unshift({kind:"art",title:"",by:"",image:path});drawCommunity();changed(true);$("[data-g]").focus()}
+
 /* ---------- continue the story: the next chapter, from a new video ---------- */
 let VIDEOS=[];
 WikiTheme.main().then(c=>{VIDEOS=(c.videos||[]).filter(v=>v&&/^[\w-]{11}$/.test(v.id));if(DATA)showStatus()}).catch(()=>{});
@@ -289,19 +321,20 @@ $("#contBtn").onclick=async()=>{
 /* ---------- preview ---------- */
 let shown=null;
 function preview(){
-  const f=$("#preview"),p=page()||(CUR==="settings"?{id:"home"}:null);if(!p)return;
+  const f=$("#preview"),p=page()||(SPECIAL[CUR]?{id:SPECIAL[CUR]}:null);if(!p)return;
   let html;try{html=Wiki.renderPage(DATA,p.id,{file:x=>FILES[x]})}catch(e){console.error(e);return}
   const d=f.contentDocument;
-  if(shown===p.id&&d&&d.querySelector("main")&&f.contentWindow.WikiSite){d.querySelector("main").innerHTML=new DOMParser().parseFromString(html,"text/html").querySelector("main").innerHTML;f.contentWindow.WikiSite.figures();f.contentWindow.WikiSite.front();f.contentWindow.WikiTheme.use(DATA.site.theme);return}
+  if(shown===p.id&&d&&d.querySelector("main")&&f.contentWindow.WikiSite){d.querySelector("main").innerHTML=new DOMParser().parseFromString(html,"text/html").querySelector("main").innerHTML;f.contentWindow.WikiSite.figures();f.contentWindow.WikiSite.front();f.contentWindow.WikiCommunity&&f.contentWindow.WikiCommunity.start();f.contentWindow.WikiTheme.use(DATA.site.theme);return}
   shown=p.id;f.onload=()=>f.contentDocument.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const x=f.contentDocument.getElementById(h.slice(1));x&&x.scrollIntoView();return}e.preventDefault();const m=a.href.match(/((?:story|characters|weapons|places|factions)\/[a-z0-9-]+)\//);if(m)openPage(m[1])},true);
   f.srcdoc=html.replace("<head>",`<head><base href="${esc(new URL(p.id==="home"?"../":"../"+p.id+"/",location.href).href)}">`);
 }
 $("#showPreview").onclick=e=>{const on=$("#app").classList.toggle("previewing");e.target.textContent=on?"Back to editing":"Preview";shown=null;preview()};
 
 /* ---------- publishing ---------- */
-const MADE=/^(characters|weapons|places|factions|story)\/|^assets\/(skins|img)\//;
+const MADE=/^(characters|weapons|places|factions|story|quiz|community)\/|^assets\/(skins|img)\//;
 $("#publish").onclick=async()=>{
   if(!TOKEN)return toast("Sign in with your GitHub token to publish. Your changes are kept in this browser: reload the page to sign in.",true);
+  const w=(DATA.polls||[]).find(p=>!p.q.trim()||p.options.length<2);if(w){openPage("community");return toast("A vote needs a question and at least two answers.",true)}
   const b=Wiki.problems(DATA);if(b.length&&!await ask("Some links don't work",`${b.slice(0,4).map(x=>`${DATA.pages.find(p=>p.id===x.id).name} ${x.text}`).join(". ")}.`,"Publish anyway",false,"Go back"))return;
   busy=true;showStatus();
   try{
