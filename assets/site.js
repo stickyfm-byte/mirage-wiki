@@ -136,8 +136,26 @@ function search(box){
   out.addEventListener("click",close);
   document.addEventListener("pointerdown",e=>{if(!box.contains(e.target))close()});
 }
-window.WikiSite={figures,load,render};
+/* ---------- continue the story ---------- */
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+function front(){
+  const box=document.querySelector(".cont"),a=box&&box.querySelector("[data-latest]"),go=document.querySelector("[data-resume]"),last=store("wiki-chapter");
+  if(go&&last&&/^story\/[a-z0-9-]+$/.test(last.page)&&last.n>1){go.href=`${last.page}/#chapter-${+last.n}`;go.textContent=`Continue from Chapter ${+last.n}`;go.hidden=false}
+  if(a&&window.WikiTheme)WikiTheme.main().then(c=>{
+    const l=(c.videos||[]).filter(v=>v&&/^[\w-]{11}$/.test(v.id)),v=l[l.length-1],seen=l.findIndex(x=>x.id===box.dataset.seen);if(!v)return;      // the main site lists its videos oldest first
+    const fresh=seen>=0&&seen<l.length-1,make=(t,text)=>{const e=document.createElement(t);if(text)e.textContent=text;return e},i=make("img"),s=make("span");
+    a.href="https://www.youtube.com/watch?v="+v.id;i.src=`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;i.alt="";i.width=480;i.height=270;
+    s.append(make("small",fresh?"New video":"Latest video"),make("b",v.title||"Watch the newest video"),make("span",fresh?"The story goes on here. Its chapter is not on the wiki yet.":"Watch it on YouTube."));
+    a.classList.toggle("fresh",fresh);a.replaceChildren(i,s);a.hidden=false;
+  }).catch(()=>{});
+}
+// remembers the chapter you are reading, in this browser only
+const heads=[...document.querySelectorAll("article.story h2.chapter")];
+if(heads.length&&top===self){let t;const mark=()=>{const h=heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.5).pop();if(h)store("wiki-chapter",{page:location.pathname.match(/story\/[a-z0-9-]+/)[0],n:+h.id.slice(8)})};addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(mark,250)},{passive:true})}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-random]");if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();getIndex().then(l=>{const p=l.filter(r=>!r[0].includes("#"));location.href=document.body.dataset.root+p[Math.floor(Math.random()*p.length)][0]}).catch(()=>location.href=a.href)});
+
+window.WikiSite={figures,load,render,front};
 document.querySelectorAll(".search").forEach(search);
-figures();
+figures();front();
 
 })();

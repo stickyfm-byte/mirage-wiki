@@ -22,6 +22,7 @@ peak:["................",".......cc.......","......cccc......",".....ccccac.....
 house:["................",".......bb.......","......baab......",".....baaaab.....","....baaaaaab....","...baaaaaaaab...","..baaaaaaaaaab..",".bbbbbbbbbbbbbb.","..acccccccccca..","..accbbcchhcca..","..accbbcchhcca..","..accccccchhca..","..acccccchhcca..",".hhhhhhhhhhhhhh.","................","................"],
 banner:["..hh............","..hhaaaaaaaaaa..","..hhaaaaaaaaaa..","..hhaaaccaaaaa..","..hhaaccccaaaa..","..hhaccbbccaaa..","..hhaccbbccaaa..","..hhaaccccaaaa..","..hhaaaccaaaaa..","..hhaaaaaaaaaa..","..hhaaaa..aaaa..","..hhaaa....aaa..","..hhaa......aa..","..hh............","..hh............","..hh............"]
 };
+const V="5";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
 const OPACITY={a:.78,b:.48,c:1,h:.62};
 function icon(name){
   const g=ICONS[name]||ICONS.shard;let r="";
@@ -35,12 +36,15 @@ const slug=s=>String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLower
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#3d5670";
 const typeOf=p=>p.id.split("/")[0];
 const safeUrl=u=>/^(https?:\/\/|mailto:|#|\.{0,2}\/)[^\s"<>]*$/i.test(u)&&!/^\/\//.test(u)?u:"";
+const VIDEO=/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])\S*(?: +(.+))?$/;      // a YouTube link on its own line, with a title after it if you like
+const videoOf=line=>{const m=String(line||"").trim().match(VIDEO);return m?{id:m[1],title:m[2]||""}:null};
+const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 /* everything that needs to know about every page: names to link, chapters, who appears where */
 function prepare(data){
   const pages=data.pages,byId={},names={},chapters=[];
   pages.forEach(p=>{byId[p.id]=p;[p.name].concat(p.aliases||[]).forEach(n=>{n=typo(n).trim();if(n&&!names[n])names[n]=p.id})});
   pages.filter(p=>typeOf(p)==="story").forEach(p=>{
-    String(p.body||"").split(/^(?=### )/m).forEach(part=>{const m=part.match(/^### (\d+)\. (.+)/);if(m)chapters.push({n:+m[1],title:typo(m[2].trim()),page:p.id,text:typo(part.slice(m[0].length)),who:new Set()})});
+    String(p.body||"").split(/^(?=### )/m).forEach(part=>{const m=part.match(/^### (\d+)\. (.+)/);if(m)chapters.push({n:+m[1],title:typo(m[2].trim()),page:p.id,text:typo(part.slice(m[0].length)),video:part.split("\n").map(videoOf).find(Boolean)||null,who:new Set()})});
   });
   const list=Object.keys(names).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
   const re=list.length?new RegExp("(?<![\\w@/])(?:"+list.join("|")+")(?!\\w)","g"):/(?!)/g;
@@ -77,14 +81,16 @@ function blocks(W,ctx,body,toc=[],used={}){
       if(lv<4)toc.push({id,text,n:isCh?ch[1]:"",sub:lv===3&&!isCh});
       out.push(isCh?`<h2 id="${id}" class="chapter">${ch[1]}. ${esc(text)}</h2>`:`<h${ctx.type==="story"&&lv===4?3:lv} id="${id}">${esc(text)}</h${ctx.type==="story"&&lv===4?3:lv}>`);
       if(lines.length>1)out.push(...blocks(W,ctx,lines.slice(1).join("\n"),toc,used).html);
+    }else if(lines.length===1&&(m=videoOf(b))){
+      out.push(`<a class="video" href="https://www.youtube.com/watch?v=${m.id}" rel="noopener"><img src="${thumb(m.id)}" alt="" loading="lazy" width="480" height="270"><span><b>${esc(typo(m.title||"Watch the video"))}</b><small>Watch on YouTube</small></span></a>`);
     }else if((m=b.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))){
       out.push(`<figure><img src="${esc(ctx.file(m[2]))}" alt="${esc(m[1])}" loading="lazy">${m[1]?`<figcaption>${inline(W,ctx,m[1])}</figcaption>`:""}</figure>`);
     }else if(lines.every(l=>/^- /.test(l)))out.push(`<ul>${lines.map(l=>`<li>${inline(W,ctx,l.slice(2))}</li>`).join("")}</ul>`);
     else if(lines.every(l=>/^\d+\. /.test(l)))out.push(`<ol>${lines.map(l=>`<li>${inline(W,ctx,l.replace(/^\d+\. /,""))}</li>`).join("")}</ol>`);
     else if(lines.every(l=>/^>/.test(l)))out.push(`<blockquote>${lines.map(l=>inline(W,ctx,l.replace(/^> ?/,""))).join("<br>")}</blockquote>`);
     else if(/^note: /i.test(b))out.push(`<p class="note">${inline(W,ctx,b.slice(6))}</p>`);
-    else if(lines.some(l=>/^(- |#{2,4} |> )/.test(l))&&lines.length>1){            // someone forgot the blank line: split where the kind of line changes
-      const parts=[[]];lines.forEach((l,i)=>{const k=x=>/^- /.test(x)?1:/^> /.test(x)?2:/^#{2,4} /.test(x)?3+i:0;if(i&&k(l)!==k(lines[i-1]))parts.push([]);parts[parts.length-1].push(l)});
+    else if(lines.some(l=>/^(- |#{2,4} |> )/.test(l)||videoOf(l))&&lines.length>1){            // someone forgot the blank line: split where the kind of line changes
+      const parts=[[]];lines.forEach((l,i)=>{const k=x=>/^- /.test(x)?1:/^> /.test(x)?2:/^#{2,4} /.test(x)||videoOf(x)?3+i:0;if(i&&k(l)!==k(lines[i-1]))parts.push([]);parts[parts.length-1].push(l)});
       if(parts.length>1){out.push(...blocks(W,ctx,parts.map(x=>x.join("\n")).join("\n\n"),toc,used).html)}else out.push(`<p>${lines.map(l=>inline(W,ctx,l)).join("<br>")}</p>`);
     }else out.push(`<p>${lines.map(l=>inline(W,ctx,l)).join("<br>")}</p>`);
   });
@@ -108,10 +114,10 @@ function shell(W,o){
 ${s.url?`<meta property="og:url" content="${esc(url+o.path)}"><meta property="og:image" content="${esc(url)}assets/card.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="${esc(url+o.path)}">
 `:""}<link rel="icon" href="${r}assets/mirage-icon.png">
 <link rel="preload" href="${r}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${r}assets/style.css">
-<script src="${r}assets/theme.js" data-site="${esc(main)}"></script>
-<script src="${r}assets/scene.js" defer></script>
-<script src="${r}assets/site.js" defer></script>
+<link rel="stylesheet" href="${r}assets/style.css?v=${V}">
+<script src="${r}assets/theme.js?v=${V}" data-site="${esc(main)}"${s.theme?` data-theme="${esc(JSON.stringify(s.theme))}"`:""}></script>
+<script src="${r}assets/scene.js?v=${V}" defer></script>
+<script src="${r}assets/site.js?v=${V}" defer></script>
 </head>
 <body data-root="${r}">
 <a class="skip" href="#main">Skip to the page</a>
@@ -125,7 +131,8 @@ ${safeUrl(s.discord||"")?`<a class="discord" href="${esc(s.discord)}" rel="noope
 </header>
 <div class="wrap page">
 <main id="main" class="panel">
-${o.main}
+${String(s.notice||"").trim()?`<p class="notice">${inline(W,context(r,null,o.opt),s.notice.trim())}</p>
+`:""}${o.main}
 </main>
 <aside class="rail" aria-label="More on the wiki">
 <section class="panel"><h2>Main characters</h2><ul class="faces">${W.pages.filter(p=>typeOf(p)==="characters").slice(0,8).map(p=>`<li><a href="${r}${p.id}/">${portrait(p,context(r,null,o.opt))}${esc(typo(p.name))}</a></li>`).join("")}</ul></section>
@@ -134,7 +141,7 @@ ${o.main}
 </div>
 <footer><div class="wrap">
 <img src="${r}assets/mirage-logo.png" alt="Mirage SMP" width="150" height="70">
-<p>${Object.keys(TYPES).map(t=>`<a href="${r}${t}/">${TYPES[t].name}</a>`).join("")}<a href="${esc(main)}">Mirage SMP website</a><a href="${r}admin/">Editor login</a></p>
+<p>${Object.keys(TYPES).map(t=>`<a href="${r}${t}/">${TYPES[t].name}</a>`).join("")}<a href="${esc(main)}">Mirage SMP website</a><a href="${r}characters/" data-random>Random page</a><a href="${r}admin/">Editor login</a></p>
 <small>© Mirage Productions. Minecraft is a trademark of Mojang Studios.</small>
 </div></footer>
 </body>
@@ -184,24 +191,33 @@ function listing(W,t,opt){
 ${t==="story"?acts(W,ctx,true):tiles(list,ctx,t==="characters"?"short":"long")}</div>
 ${navbox(W,"../")}`});
 }
+/* the newest chapter, and the newest video of the main site (site.js fills that in, so a new video shows up by itself) */
+function next(W,ctx){
+  const c=W.chapters.slice().sort((a,b)=>b.n-a.n)[0];if(!c)return"";
+  const act=W.byId[c.page],pic=c.video?thumb(c.video.id):act.image?ctx.file(act.image):"",line=c.text.split(/\n{2,}/).map(x=>x.trim()).find(x=>x&&!videoOf(x)&&!/^(!\[|#|>|- |note: )/i.test(x))||act.summary;
+  return `<section class="cont" data-seen="${esc(W.data.site.video)}"><div class="sechead"><h2>Continue the story</h2><a href="${act.id}/">${esc(typo(act.name).replace(/:.*/,""))}</a></div><div class="nexts"><a class="next" href="${act.id}/#chapter-${c.n}">${pic?`<img src="${esc(pic)}" alt="" width="480" height="270">`:""}<span><small>Newest chapter</small><b>Chapter ${c.n}: ${esc(c.title)}</b><span>${esc(plainText(line))}</span></span></a><a class="next" data-latest rel="noopener" hidden></a></div></section>`;
+}
+const plainText=t=>String(t).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,n,x)=>x||n).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*+/g,"").replace(/\s+/g," ");
+const FRONT={continue:"Continue the story",featured:"Featured article",news:"Latest in the story",characters:"Characters",story:"The story",places:"Places",weapons:"Weapons and items",factions:"Factions",facts:"Did you know"};
 function home(W,opt){
-  const ctx=context("",null,opt),s=W.data.site,of=t=>W.pages.filter(p=>typeOf(p)===t),cast=of("characters"),first=of("story")[0],get=id=>W.byId[id],f=get(s.featured)||cast[0],lines=x=>String(x||"").split("\n").map(l=>l.trim()).filter(Boolean);
-  const sec=(t,name,inner)=>`<section><div class="sechead"><h2>${name}</h2><a href="${t}/">See all ${of(t).length}</a></div>${inner}</section>`,bullets=x=>`<ul>${lines(x).map(l=>`<li>${inline(W,ctx,l)}</li>`).join("")}</ul>`;
+  const ctx=context("",null,opt),s=W.data.site,on=k=>!(s.hide||[]).includes(k),of=t=>W.pages.filter(p=>typeOf(p)===t),cast=of("characters"),first=of("story")[0],get=id=>W.byId[id],f=get(s.featured)||cast[0],lines=x=>String(x||"").split("\n").map(l=>l.trim()).filter(Boolean);
+  const sec=(t,name,inner)=>!on(t)?"":`<section><div class="sechead"><h2>${name}</h2><a href="${t}/">See all ${of(t).length}</a></div>${inner}</section>`,bullets=x=>`<ul>${lines(x).map(l=>`<li>${inline(W,ctx,l)}</li>`).join("")}</ul>`;
   const lead=p=>String(p.body||"").split(/^## /m)[0].split(/\n{2,}/).map(x=>x.trim()).filter(x=>x&&!/^(note: |>|!\[|#)/i.test(x)).slice(0,1).map(x=>`<p>${inline(W,Object.assign({},ctx,{id:p.id}),x)}</p>`).join("");
   const leaders=p=>{const x=(p.facts||[]).find(x=>/^leaders?$/i.test(x[0]));return x?[...new Set([...typo(x[1]).matchAll(W.re)].map(m=>W.names[m[0]]))].map(get).filter(x=>typeOf(x)==="characters").slice(0,2):[]};
   const pictured=of("places").slice().sort((a,b)=>!!b.image-!!a.image);
-  return shell(W,{root:"",path:"",opt,main:`<div class="welcome"><h1>Welcome to the ${esc(typo(s.title))}</h1><p>${esc(typo(s.intro))}</p><p class="go">${first?`<a class="button primary" href="${first.id}/">Start with Act 1</a>`:""}<a class="button" href="characters/">Browse characters</a></p></div>
+  return shell(W,{root:"",path:"",opt,main:`<div class="welcome"><h1>Welcome to the ${esc(typo(s.title))}</h1><p>${esc(typo(s.intro))}</p><p class="go">${first?`<a class="button primary" href="${first.id}/">Start with Act 1</a>`:""}<a class="button" data-resume hidden></a><a class="button" href="characters/">Browse characters</a></p></div>
 <div class="text wide front">
+${on("continue")?next(W,ctx):""}
 <div class="pairs">
-${f?`<section class="well"><h2>Featured article</h2><a class="feat" href="${f.id}/">${picture(f,ctx,"stand")}</a><h3><a href="${f.id}/">${esc(typo(f.name))}</a></h3>${lead(f)}<p><a href="${f.id}/">Read more</a></p></section>`:""}
-${lines(s.news).length?`<section class="well"><h2>Latest in the story</h2>${bullets(s.news)}</section>`:""}
+${f&&on("featured")?`<section class="well"><h2>Featured article</h2><a class="feat" href="${f.id}/">${picture(f,ctx,"stand")}</a><h3><a href="${f.id}/">${esc(typo(f.name))}</a></h3>${lead(f)}<p><a href="${f.id}/">Read more</a></p></section>`:""}
+${lines(s.news).length&&on("news")?`<section class="well"><h2>Latest in the story</h2>${bullets(s.news)}</section>`:""}
 </div>
 ${sec("characters","Characters",`<ul class="people">${cast.map(p=>`<li><a href="${p.id}/">${portrait(p,ctx)}<span>${esc(typo(p.name))}</span></a></li>`).join("")}</ul>`)}
 ${sec("story","The story",acts(W,ctx,false))}
 ${sec("places","Places",tiles(pictured.slice(0,12),ctx))}
 ${sec("weapons","Weapons and items",tiles(of("weapons").slice(0,6),ctx))}
 ${sec("factions","Factions",`<ul class="sides">${of("factions").map(p=>{const l=leaders(p);return `<li><a href="${p.id}/"><span class="faces2">${l.length?l.map(x=>portrait(x,ctx)).join(""):icon(p.icon)}</span><span><b>${esc(typo(p.name))}</b><small>${l.length?"Led by "+l.map(x=>esc(typo(x.name))).join(" and "):esc(typo(p.tagline))}</small></span></a></li>`}).join("")}</ul>`)}
-${lines(s.facts).length?`<section class="well"><h2>Did you know</h2>${bullets(s.facts)}</section>`:""}
+${lines(s.facts).length&&on("facts")?`<section class="well"><h2>Did you know</h2>${bullets(s.facts)}</section>`:""}
 </div>`});
 }
 function notFound(W){
@@ -229,7 +245,7 @@ function problems(data){
   W.pages.forEach(p=>{for(const m of String(p.body||"").matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g))if(!find(W,m[1]))out.push({id:p.id,text:`links to "${m[1]}", which doesn't exist`})});
   return out;
 }
-root.Wiki={TYPES,ICONS:Object.keys(ICONS),icon,esc,typo,slug,hex,typeOf,prepare,find,buildAll,problems,
+root.Wiki={TYPES,FRONT,videoOf,ICONS:Object.keys(ICONS),icon,esc,typo,slug,hex,typeOf,prepare,find,buildAll,problems,
   renderPage:(data,id,opt)=>{const W=prepare(data);return id==="home"?home(W,opt):TYPES[id]?listing(W,id,opt):entity(W,W.byId[id],opt)}};
 if(typeof module!=="undefined")module.exports=root.Wiki;
 })(typeof window!=="undefined"?window:globalThis);
