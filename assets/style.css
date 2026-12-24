@@ -28,7 +28,7 @@ img{max-width:100%}ul,ol{margin:0;padding:0;list-style:none}b,strong{font-weight
 .wikihead nav{grid-column:1/3}
 .menu{display:flex;gap:2px;background:rgba(var(--well),.9);border:1px solid var(--line);border-radius:10px;padding:5px;width:max-content;max-width:100%}
 .menu>li{position:relative}
-.menu>li>a{display:block;padding:8px 16px;border-radius:7px;color:#e8f4f9;font-weight:600;font-size:15px}
+.menu>li>a{display:block;white-space:nowrap;padding:8px 16px;border-radius:7px;color:#e8f4f9;font-weight:600;font-size:15px}
 .menu>li>a::after{content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:9px;opacity:.7}
 .menu>li:hover>a,.menu>li:focus-within>a{background:rgba(255,255,255,.07);text-decoration:none}.menu a[aria-current]{color:var(--cyan)}
 .menu ul{display:none;position:absolute;left:0;top:100%;min-width:240px;background:rgb(var(--surface));border:1px solid rgba(var(--accent),.3);border-radius:10px;padding:7px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
@@ -119,7 +119,7 @@ span.face{display:inline-grid;place-items:center;color:#fff}span.face{overflow:h
 .acts>li{padding:0 0 18px}.acts h3{margin:0 0 3px;font-size:18px}.acts p{margin:0;color:var(--soft)}.acts ul{columns:2 320px;padding-top:8px;font-size:15px}.acts ul li{padding:3px 0;break-inside:avoid}
 footer{background:rgba(var(--well),.94);border-top:1px solid rgba(var(--accent),.1);text-align:center;padding:34px 0;font-size:14px}footer p{margin:16px 0}footer a{color:#cfe0e8;margin:0 11px;display:inline-block}footer small{color:var(--soft)}
 
-@media(max-width:1120px){.page{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+@media(max-width:1120px){.menu>li>a{padding:8px 10px;font-size:14.5px}.menu>li>a::after{margin-left:7px}.page{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
 @media(max-width:900px){
 .wikihead .wrap{grid-template-columns:1fr auto;gap:10px}.wordmark{grid-column:1}.wikihead nav,.search{grid-column:1/-1}.wordmark{margin-bottom:34px;font-size:36px}.wordmark img{width:136px}
 .menu{width:auto;justify-content:space-between}.menu>li>a{padding:8px 7px;font-size:14px}.menu>li>a::after{content:none}.menu ul{display:none!important}}
