@@ -15,7 +15,7 @@ label{display:block;font-weight:600}label>input,label>textarea,label>select{marg
 .hint{color:var(--soft);font-weight:500;margin:4px 0 0;font-size:14px}.error{color:#ff9a94;font-weight:600;margin:0}.error:empty{display:none}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--sky)}
 .login form{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px;display:grid;gap:14px}.login h1{font-size:32px}.login ol{padding-left:20px}
-.check{display:flex;align-items:center;gap:8px;font-weight:500}.check input{margin:0;width:18px;height:18px}
+.check{display:flex;align-items:center;gap:8px;font-weight:500}.check input{margin:0}
 .app{height:100vh;display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:10px;background:var(--field);border-bottom:1px solid var(--line);color:#fff;padding:9px 16px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:10px}.logo b{font-size:17px;font-weight:600}

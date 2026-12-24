@@ -157,5 +157,6 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 window.WikiSite={figures,load,render,front};
 document.querySelectorAll(".search").forEach(search);
 figures();front();
+addEventListener("change",e=>{if(e.target.matches("[type=checkbox],[type=radio]"))e.target.classList.add("pop")});
 
 })();

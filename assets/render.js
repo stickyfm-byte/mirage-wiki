@@ -22,7 +22,7 @@ peak:["................",".......cc.......","......cccc......",".....ccccac.....
 house:["................",".......bb.......","......baab......",".....baaaab.....","....baaaaaab....","...baaaaaaaab...","..baaaaaaaaaab..",".bbbbbbbbbbbbbb.","..acccccccccca..","..accbbcchhcca..","..accbbcchhcca..","..accccccchhca..","..acccccchhcca..",".hhhhhhhhhhhhhh.","................","................"],
 banner:["..hh............","..hhaaaaaaaaaa..","..hhaaaaaaaaaa..","..hhaaaccaaaaa..","..hhaaccccaaaa..","..hhaccbbccaaa..","..hhaccbbccaaa..","..hhaaccccaaaa..","..hhaaaccaaaaa..","..hhaaaaaaaaaa..","..hhaaaa..aaaa..","..hhaaa....aaa..","..hhaa......aa..","..hh............","..hh............","..hh............"]
 };
-const V="8";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
+const V="9";      // raise this when a file in assets/ changes, so nobody keeps an old copy (also in admin/index.html)
 const OPACITY={a:.78,b:.48,c:1,h:.62};
 function icon(name){
   const g=ICONS[name]||ICONS.shard;let r="";
@@ -115,6 +115,7 @@ ${s.url?`<meta property="og:url" content="${esc(url+o.path)}"><meta property="og
 `:""}<link rel="icon" href="${r}assets/mirage-icon.png">
 <link rel="preload" href="${r}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}assets/style.css?v=${V}">
+<link rel="stylesheet" href="${r}assets/ticks.css?v=${V}">
 <script src="${r}assets/theme.js?v=${V}" data-site="${esc(main)}"${s.theme?` data-theme="${esc(JSON.stringify(s.theme))}"`:""}></script>
 <script src="${r}assets/scene.js?v=${V}" defer></script>
 <script src="${r}assets/site.js?v=${V}" defer></script>
