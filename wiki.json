@@ -25,7 +25,20 @@
    "open": true
   }
  ],
- "gallery": [],
+ "gallery": [
+  {
+   "kind": "art",
+   "title": "Ykni",
+   "by": "Frost",
+   "image": "assets/img/ukmio-93cfb638.webp"
+  },
+  {
+   "kind": "art",
+   "title": "Kingston",
+   "by": "Frost",
+   "image": "assets/img/asdasdasdasdasdasd-fb29ffe0.webp"
+  }
+ ],
  "quiz": {
   "questions": [
    {
